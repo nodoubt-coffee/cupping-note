@@ -15,7 +15,29 @@
   button, input, textarea, select { font-family: inherit; }
 
   .brand-logo { text-align: center; margin: 15px 0 35px; font-family: Georgia, serif; color: #5a2a22; font-size: 2.2em; font-weight: bold; letter-spacing: 1px; cursor: pointer; }
-  .brand-logo span { display: block; font-family: sans-serif; font-size: 0.35em; font-weight: 400; letter-spacing: 6px; color: #7a6e65; margin-top: 8px; margin-left: 6px; }
+  .brand-logo .sub { display: block; font-family: sans-serif; font-size: 0.35em; font-weight: 400; letter-spacing: 6px; color: #7a6e65; margin-top: 8px; margin-left: 6px; }
+  .logo-word { position: relative; display: inline-block; }
+
+  /* 🎄 크리스마스 (12월에만 자동으로 보여요 / 미리보기: 주소 뒤에 ?xmas) */
+  .xmas-only { display: none !important; }
+  body.xmas .xmas-only { display: block !important; }
+  .garland { position: relative; height: 44px; margin: -8px -20px 0; pointer-events: none; }
+  .garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .bulb { position: absolute; width: 9px; height: 13px; margin-left: -4.5px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; animation: twinkle 2.4s ease-in-out infinite; }
+  .bulb::before { content: ""; position: absolute; top: -4px; left: 2px; width: 5px; height: 5px; border-radius: 1px; background: #5c4033; }
+  @keyframes twinkle { 0%, 100% { opacity: 1; filter: brightness(1.1); } 50% { opacity: 0.45; filter: brightness(0.8); } }
+  .holly { position: absolute; top: -14px; right: -30px; width: 38px; height: 32px; transform: rotate(14deg); }
+  .app-section { position: relative; }
+  body.xmas { padding-bottom: 80px; }
+  .deco { position: absolute; inset: 0; pointer-events: none; }
+  .deco svg { position: absolute; }
+  .deco .santa { top: -41px; right: 18px; width: 60px; height: 44px; }
+  .deco .deer { bottom: -44px; left: 16px; width: 52px; height: 46px; }
+  .deco .tree { bottom: -46px; right: 16px; width: 58px; height: 48px; }
+  .bauble { position: absolute; top: 14px; width: 18px; margin-left: -9px; transform-origin: 50% 0; animation: swing 3.2s ease-in-out infinite; }
+  .bauble svg { display: block; width: 18px; height: auto; overflow: visible; }
+  @keyframes swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+  @media (prefers-reduced-motion: reduce) { .bulb, .bauble { animation: none; } }
 
   .loading { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--primary-color); color: #f7f4ef; padding: 8px 16px; border-radius: 20px; font-size: 0.85em; z-index: 50; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
   .loading.show { display: block; }
@@ -170,23 +192,25 @@
 <body>
 
 <div class="loading" id="loading">불러오는 중… ⏳</div>
-<div class="brand-logo" id="brand">No Doubt<span>COFFEE ROASTERS</span></div>
+<div class="garland xmas-only" id="garland"></div>
+<div class="brand-logo" id="brand">
+  <span class="logo-word">No Doubt
+    <svg class="holly xmas-only" viewBox="0 0 38 32" aria-hidden="true">
+      <path d="M19 17 C14 12 9 13 3 9 C5 13 2 15 5 18 C3 21 7 22 6 25 C10 22 14 23 19 17Z" fill="#1B4332"/>
+      <path d="M19 17 C14 13 9 14 4 11" stroke="#40916C" stroke-width="0.8" fill="none"/>
+      <path d="M19 17 C24 11 29 12 35 7 C33 12 36 14 33 17 C35 20 31 21 32 24 C28 21 24 23 19 17Z" fill="#2D6A4F"/>
+      <path d="M19 17 C24 12 29 12 34 9" stroke="#52B788" stroke-width="0.8" fill="none"/>
+      <circle cx="16" cy="20" r="3.6" fill="#D00000"/><circle cx="22" cy="21" r="3.6" fill="#B5121B"/><circle cx="19" cy="15.5" r="3.6" fill="#E01E2B"/>
+      <circle cx="15" cy="19" r="1" fill="#fff" opacity=".7"/><circle cx="18" cy="14.5" r="1" fill="#fff" opacity=".7"/>
+    </svg>
+  </span>
+  <span class="sub">COFFEE ROASTERS</span>
+</div>
 
 <!-- 1. 홈 -->
 <div class="app-section active" id="menuSection">
   <h2 class="sec-h">☕ 커핑 세션 목록</h2>
   <div class="live-sessions-container" id="liveSessions"><div class="muted-center">세션을 불러오는 중... ⏳</div></div>
-
-  <div class="fallback-toggle-area">
-    <button class="link-btn" data-act="toggle-fallback">비상 코드로 직접 입장하기 ▾</button>
-    <div class="fallback-box" id="fallbackBox">
-      <div class="input-group" style="margin-bottom:10px;"><input type="text" id="codeInput" placeholder="입장 코드 입력 (예: 777)" style="text-align:center; letter-spacing:2px;" autocapitalize="characters"></div>
-      <div class="btn-row">
-        <button class="submit-btn" data-act="code-open" data-mode="eval">평가 시작</button>
-        <button class="submit-btn secondary" data-act="code-open" data-mode="result">결과 확인</button>
-      </div>
-    </div>
-  </div>
 
   <hr class="divider">
   <h2 class="sec-h" style="color:var(--primary-color);">🗂️ 지난 커핑 아카이브</h2>
@@ -278,7 +302,7 @@
 <!-- 5. 아카이브 -->
 <div class="app-section" id="historySection">
   <h2 style="margin-top:0;">🗂️ 커핑 기록</h2>
-  <div class="input-group"><input type="text" id="historySearch" placeholder="🔍 원두·세션 이름이나 코드로 찾기"></div>
+  <div class="input-group"><input type="text" id="historySearch" placeholder="🔍 원두·세션 이름으로 찾기"></div>
   <div id="historyList"></div>
   <button class="submit-btn outline" style="margin-top:25px;" data-act="home">돌아가기</button>
 </div>
@@ -363,7 +387,7 @@ async function loadLiveSessions() {
     box.innerHTML = list.map(s => {
       const closed = s.status === "마감", code = esc(s.accessCode);
       return `<div class="live-card ${closed ? "closed" : ""} ${s.type === "ranking" ? "ranking-mode" : ""}">
-        <div class="live-card-top"><div class="bean-title">${esc(s.beanInfo)}</div><span class="bean-code">${code}</span></div>
+        <div class="live-card-top"><div class="bean-title">${esc(s.beanInfo)}</div></div>
         <div class="badges">${typeBadge(s)}${closed ? '<span class="badge-closed">종료됨</span>' : '<span class="badge-live">진행 중</span>'}</div>
         <div class="live-card-btns">
           ${closed ? "" : `<button class="btn-eval" data-act="open" data-code="${code}" data-mode="eval">평가하기</button>`}
@@ -738,8 +762,7 @@ function renderHistory() {
     const icon = i.type === "ranking" ? (i.picks === 0 ? "💬" : "🏆") : "☕";
     return `<div class="history-item" data-act="open" data-code="${esc(i.code)}" data-mode="result">
       <div class="history-date">${ds}참여 ${i.count}명</div>
-      <div class="history-bean">${icon} ${esc(i.title)}</div>
-      <span class="code-chip">코드: ${esc(i.code)}</span></div>`;
+      <div class="history-bean">${icon} ${esc(i.title)}</div></div>`;
   }).join("");
 }
 
@@ -806,7 +829,7 @@ function adminCreate() {
     const res = await adminCall("create", extra);
     $("newBeanRegular").value = ""; $("newBeanRanking").value = ""; $("rankSamples").value = "";
     return res;
-  }, res => `세션이 열렸어요! 입장 코드: ${res.code}`);
+  }, () => "세션이 열렸어요! 홈 목록에서 바로 들어갈 수 있어요.");
 }
 function setAdminTab(tab) {
   adminTab = tab;
@@ -823,8 +846,6 @@ document.addEventListener("click", e => {
   const d = el.dataset;
   switch (d.act) {
     case "open": openSession(d.code, d.mode); break;
-    case "code-open": openSession($("codeInput").value, d.mode); break;
-    case "toggle-fallback": $("fallbackBox").style.display = $("fallbackBox").style.display === "block" ? "none" : "block"; break;
     case "home": goHome(); break;
     case "history": openHistory(); break;
     case "color": el.classList.toggle("selected"); break;
@@ -861,9 +882,75 @@ $("brand").addEventListener("click", goHome);
 $("cupperName").addEventListener("blur", () => onNameBlur("regular"));
 $("rankingName").addEventListener("blur", () => onNameBlur("ranking"));
 $("customNoteInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addCustom(); } });
-$("codeInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) openSession($("codeInput").value, "eval"); });
 $("historySearch").addEventListener("input", renderHistory);
 
+/* ───────── 🎄 12월 크리스마스 장식 ───────── */
+function setupXmas() {
+  const on = new Date().getMonth() === 11 || new URLSearchParams(location.search).has("xmas");
+  document.body.classList.toggle("xmas", on);
+  if (!on) return;
+  const SWAGS = 3, N = 13, sag = y => 6 + 22 * 4 * y * (1 - y);   // 줄이 세 번 늘어지는 모양
+  const yAt = x => sag((x * SWAGS) % 1);
+  let pts = [];
+  for (let i = 0; i <= 120; i++) { const x = i / 120; pts.push(`${(x * 100).toFixed(2)},${yAt(Math.min(x, 0.9999)).toFixed(2)}`); }
+  const colors = ["#D00000", "#FFB703", "#2D6A4F", "#5B8DEF", "#FF4D6D"];
+  let bulbs = "";
+  for (let i = 0; i < N; i++) {
+    const x = (i + 0.5) / N, c = colors[i % colors.length];
+    bulbs += `<span class="bulb" style="left:${x * 100}%; top:${yAt(x) + 3}px; background:${c}; box-shadow:0 0 8px ${c}; animation-delay:${(i % 4) * 0.6}s"></span>`;
+  }
+  // 전구 줄 끝쪽에 매달린 오너먼트 (로고 피해서 양옆에)
+  const baub = (x, len, c) => `<span class="bauble" style="left:${x}%; animation-delay:${x % 3 * 0.5}s"><svg viewBox="0 0 18 ${len + 20}">
+    <line x1="9" y1="0" x2="9" y2="${len}" stroke="#8c7f75" stroke-width="1"/>
+    <rect x="6.5" y="${len - 1}" width="5" height="4" rx="1" fill="#C9A227"/>
+    <circle cx="9" cy="${len + 10}" r="8" fill="${c}"/>
+    <path d="M1.5 ${len + 9} Q9 ${len + 13} 16.5 ${len + 9}" stroke="#fff" stroke-width="1.2" fill="none" opacity=".55"/>
+    <circle cx="5.8" cy="${len + 6.5}" r="2" fill="#fff" opacity=".55"/></svg></span>`;
+  const baubles = baub(6, 22, "#D00000") + baub(15, 40, "#FFB703") + baub(86, 34, "#2D6A4F") + baub(95, 18, "#B5121B");
+  $("garland").innerHTML = `<svg viewBox="0 0 100 44" preserveAspectRatio="none"><polyline points="${pts.join(" ")}" fill="none" stroke="#3c322c" stroke-width="1.4" vector-effect="non-scaling-stroke"/></svg>` + bulbs + baubles;
+
+  // 카드 모서리마다: 위엔 산타가 빼꼼, 아래엔 순록과 작은 트리
+  const deco = `<div class="deco xmas-only" aria-hidden="true">
+    <svg class="santa" viewBox="0 0 60 44">
+      <circle cx="30" cy="30" r="11" fill="#F6D2B8"/>
+      <path d="M18 31 C17 40 23 45 30 45 C37 45 43 40 42 31 C39 35 35 37 30 37 C25 37 21 35 18 31Z" fill="#fff"/>
+      <ellipse cx="26.5" cy="35" rx="4" ry="2.2" fill="#fff"/><ellipse cx="33.5" cy="35" rx="4" ry="2.2" fill="#fff"/>
+      <circle cx="30" cy="33" r="1.9" fill="#EFA48C"/>
+      <circle cx="25.5" cy="29" r="1.3" fill="#3c322c"/><circle cx="34.5" cy="29" r="1.3" fill="#3c322c"/>
+      <circle cx="22.5" cy="32" r="2" fill="#FF9AA2" opacity=".6"/><circle cx="37.5" cy="32" r="2" fill="#FF9AA2" opacity=".6"/>
+      <path d="M15 23 C17 11 28 4 40 6 C47 7 51 12 53 16 L45 23Z" fill="#D00000"/>
+      <rect x="14" y="19" width="32" height="7" rx="3.5" fill="#fff"/>
+      <circle cx="53" cy="16" r="4" fill="#fff"/>
+      <ellipse cx="9" cy="42" rx="6" ry="4.5" fill="#D00000"/><ellipse cx="51" cy="42" rx="6" ry="4.5" fill="#D00000"/>
+    </svg>
+    <svg class="deer" viewBox="0 0 52 46">
+      <path d="M8 6 L6 0 M8 6 L3 4 M8 6 L11 1 M17 6 L19 0 M17 6 L22 4 M17 6 L14 1" stroke="#7A4A26" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="22" y="30" width="3.5" height="14" rx="1.5" fill="#8A5527"/><rect x="40" y="30" width="3.5" height="14" rx="1.5" fill="#8A5527"/>
+      <ellipse cx="34" cy="27" rx="15" ry="9" fill="#A0672F"/>
+      <rect x="26" y="31" width="3.5" height="13" rx="1.5" fill="#A0672F"/><rect x="44" y="30" width="3.5" height="14" rx="1.5" fill="#A0672F"/>
+      <path d="M48 21 C52 19 52 24 49 25" fill="#A0672F"/>
+      <path d="M17 20 L24 26" stroke="#A0672F" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="13" cy="14" r="7" fill="#A0672F"/>
+      <ellipse cx="7" cy="17" rx="4.5" ry="3.2" fill="#C9925B"/>
+      <circle cx="3.5" cy="16.5" r="2" fill="#5C4033"/>
+      <circle cx="13" cy="12" r="1.2" fill="#3c322c"/>
+      <ellipse cx="19" cy="9" rx="3" ry="1.6" fill="#8A5527" transform="rotate(-25 19 9)"/>
+      <path d="M15 21 Q20 25 25 21" stroke="#D00000" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <rect x="21" y="22" width="3" height="7" rx="1" fill="#D00000" transform="rotate(12 22 25)"/>
+    </svg>
+    <svg class="tree" viewBox="0 0 58 48">
+      <rect x="19" y="38" width="6" height="8" rx="1" fill="#5C4033"/>
+      <path d="M22 6 L34 22 H10Z" fill="#1B4332"/><path d="M22 14 L37 31 H7Z" fill="#245C43"/><path d="M22 22 L40 40 H4Z" fill="#2D6A4F"/>
+      <path d="M22 1 L23.5 4.5 L27 4.8 L24.3 7 L25.2 10.5 L22 8.6 L18.8 10.5 L19.7 7 L17 4.8 L20.5 4.5Z" fill="#FFB703"/>
+      <circle cx="18" cy="21" r="1.8" fill="#D00000"/><circle cx="27" cy="27" r="1.8" fill="#FFB703"/><circle cx="14" cy="34" r="1.8" fill="#FFB703"/><circle cx="30" cy="36" r="1.8" fill="#D00000"/>
+      <rect x="40" y="34" width="14" height="12" rx="1.5" fill="#7B111F"/><rect x="45.5" y="34" width="3" height="12" fill="#FFB703"/>
+      <path d="M47 34 C44 30 41 32 46.5 34 M47 34 C50 30 53 32 47.5 34" stroke="#FFB703" stroke-width="1.5" fill="none"/>
+    </svg>
+  </div>`;
+  document.querySelectorAll(".app-section").forEach(sec => sec.insertAdjacentHTML("beforeend", deco));
+}
+
+setupXmas();
 buildStaticForm();
 renderPool();
 loadLiveSessions();
