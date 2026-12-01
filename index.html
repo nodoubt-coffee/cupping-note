@@ -1,638 +1,872 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><No Doubt> Cupping Note</title>
-    <style>
-        :root { 
-            --primary-color: #3c322c; --accent-color: #b86b35; 
-            --bg-color: #f4f1ea; --card-bg: #ffffff; 
-            --tag-bg: #ede7de; --border-color: #e5ded4; --sub-btn-bg: #6e6259;     
-        }
-        body { font-family: 'Pretendard', -apple-system, sans-serif; background-color: var(--bg-color); color: var(--primary-color); max-width: 800px; margin: 0 auto; padding: 20px; padding-bottom: 50px; }
-        
-        .brand-logo { text-align: center; margin-top: 15px; margin-bottom: 35px; font-family: 'Georgia', serif; color: #5a2a22; font-size: 2.2em; font-weight: bold; letter-spacing: 1px; }
-        .brand-logo span { display: block; font-family: sans-serif; font-size: 0.35em; font-weight: 400; letter-spacing: 6px; color: #7a6e65; margin-top: 8px; margin-left: 6px; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>&lt;No Doubt&gt; Cupping Note</title>
+<style>
+  :root {
+    --primary-color: #3c322c; --accent-color: #b86b35;
+    --bg-color: #f4f1ea; --card-bg: #ffffff;
+    --tag-bg: #ede7de; --border-color: #e5ded4; --sub-btn-bg: #6e6259;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: 'Pretendard', -apple-system, sans-serif; background: var(--bg-color); color: var(--primary-color); max-width: 800px; margin: 0 auto; padding: 20px; padding-bottom: 50px; -webkit-tap-highlight-color: transparent; }
+  button, input, textarea, select { font-family: inherit; }
 
-        .bean-display { background-color: var(--primary-color); color: #f7f4ef; text-align: center; padding: 16px; border-radius: 10px; margin-bottom: 25px; font-size: 1.1em; font-weight: bold; }
-        .app-section { background: var(--card-bg); padding: 28px 25px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03); margin-bottom: 20px; border: 1px solid var(--border-color); display: none; }
-        .app-section.active { display: block; }
-        
-        .divider { border: 0; border-top: 1px dashed var(--border-color); margin: 25px 0; }
-        .input-group { margin-bottom: 15px; }
-        .input-group label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.95em; color: #555; }
-        .input-group input[type="text"], .input-group textarea, .input-group select { width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); background-color: #faf8f5; border-radius: 8px; box-sizing: border-box; font-size: 1em; font-family: inherit; outline: none; }
-        .input-group input:focus, .input-group textarea:focus, .input-group select:focus { border-color: var(--accent-color); background-color: #ffffff; }
+  .brand-logo { text-align: center; margin: 15px 0 35px; font-family: Georgia, serif; color: #5a2a22; font-size: 2.2em; font-weight: bold; letter-spacing: 1px; cursor: pointer; }
+  .brand-logo span { display: block; font-family: sans-serif; font-size: 0.35em; font-weight: 400; letter-spacing: 6px; color: #7a6e65; margin-top: 8px; margin-left: 6px; }
 
-        .live-sessions-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
-        .live-card { background: #fffaf5; border: 1px solid #fbdcbb; padding: 18px; border-radius: 14px; box-shadow: 0 2px 8px rgba(184,107,53,0.05); }
-        .live-card.closed { background: #fbf9f6; border-color: #e5ded4; opacity: 0.9; }
-        .live-card.ranking-mode { background: #fdfdfa; border-color: #c98860; box-shadow: 0 2px 8px rgba(201,136,96,0.1); }
-        .live-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
-        .bean-title { font-weight: bold; font-size: 1.1em; color: var(--primary-color); line-height: 1.3; }
-        .bean-code { font-size: 0.78em; color: var(--accent-color); background: #fbeedc; padding: 3px 8px; border-radius: 6px; font-weight: bold; letter-spacing: 1px; white-space: nowrap; }
-        
-        .badge-live { font-size: 0.75em; background: #e2f0cb; color: #2d6a4f; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
-        .badge-closed { font-size: 0.75em; background: #eee; color: #777; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
-        .badge-type { font-size: 0.75em; background: #1a1a1a; color: #ffd700; padding: 3px 8px; border-radius: 6px; font-weight: bold; margin-right: 6px; }
+  .loading { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--primary-color); color: #f7f4ef; padding: 8px 16px; border-radius: 20px; font-size: 0.85em; z-index: 50; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .loading.show { display: block; }
 
-        .live-card-btns { display: flex; gap: 8px; }
-        .live-card-btns button { flex: 1; padding: 10px; border-radius: 8px; font-size: 0.9em; font-weight: bold; cursor: pointer; border: none; transition: 0.2s; }
-        .btn-eval { background: var(--accent-color); color: white; }
-        .btn-eval:hover { background: #a05a2b; }
-        .btn-result { background: var(--tag-bg); color: var(--primary-color); }
+  .app-section { background: var(--card-bg); padding: 28px 22px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 20px; border: 1px solid var(--border-color); display: none; }
+  .app-section.active { display: block; }
+  .sec-h { margin-top: 0; font-size: 1.15em; color: var(--accent-color); }
+  .muted-center { text-align: center; color: #888; margin: 20px 0; }
+  .error-text { text-align: center; color: #c0392b; }
+  .divider { border: 0; border-top: 1px dashed var(--border-color); margin: 25px 0; }
 
-        .fallback-toggle-area { text-align: center; margin-top: 15px; }
-        .fallback-toggle-btn { background: none; border: none; color: #8c7f75; font-size: 0.88em; cursor: pointer; text-decoration: underline; }
-        .fallback-box { background: #faf8f5; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); margin-top: 10px; display: none; }
+  .bean-display { background: var(--primary-color); color: #f7f4ef; text-align: center; padding: 16px; border-radius: 10px; margin-bottom: 25px; font-size: 1.1em; font-weight: bold; word-break: keep-all; overflow-wrap: anywhere; }
+  .bean-display.dark { background: #1a1a1a; color: #ffd700; }
+  .bean-display.result { background: var(--sub-btn-bg); margin-bottom: 8px; }
+  .bean-display.result.dark { background: #1a1a1a; }
 
-        .color-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 25px; justify-items: center; }
-        .color-chip { width: 100%; max-width: 45px; aspect-ratio: 1 / 1; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05), 0 2px 5px rgba(0,0,0,0.06); transition: all 0.2s; border: 3px solid transparent; }
-        .color-chip.selected { transform: scale(1.15); box-shadow: 0 4px 10px rgba(0,0,0,0.15); border-color: #3c322c; }
-        .selected-pool-container { border: 2px dashed var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 20px; background: #fdfbf7; min-height: 40px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-        .empty-pool-text { color: #a9a096; font-size: 0.9em; width: 100%; text-align: center; }
-        .pool-tag { background: var(--accent-color); color: white; padding: 6px 12px; border-radius: 16px; font-size: 0.88em; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 5px rgba(184,107,53,0.2); }
-        .pool-tag::after { content: '×'; font-size: 1.1em; font-weight: normal; opacity: 0.8; }
-        .custom-add-row { display: flex; gap: 8px; margin-top: 10px; margin-bottom: 25px; }
-        .custom-add-row input { flex: 1; margin: 0; padding: 10px 14px; }
-        .custom-add-row button { background: var(--sub-btn-bg); color: white; border: none; border-radius: 8px; padding: 0 16px; font-weight: bold; cursor: pointer; }
-        .accordion-item { border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: #faf8f5; transition: all 0.2s; }
-        .accordion-header { padding: 16px; font-weight: bold; font-size: 0.95em; color: var(--primary-color); cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
-        .accordion-header::after { content: '▼'; font-size: 0.8em; color: #a9a096; transition: transform 0.3s; }
-        .accordion-item.open .accordion-header::after { transform: rotate(180deg); }
-        .accordion-content { display: none; padding: 5px 15px 15px 15px; border-top: 1px dashed var(--border-color); background: #ffffff; }
-        .accordion-item.open .accordion-content { display: block; }
-        .sub-category { font-size: 0.82em; color: var(--accent-color); margin: 15px 0 8px 0; font-weight: bold; border-bottom: 1px dashed #f0e9df; padding-bottom: 4px; }
-        .sub-category:first-child { margin-top: 5px; }
-        .tags { display: flex; gap: 6px; flex-wrap: wrap; }
-        .tag { padding: 7px 13px; background: var(--tag-bg); color: var(--primary-color); border-radius: 18px; font-size: 0.85em; cursor: pointer; transition: all 0.2s; user-select: none; }
-        .tag.selected { background: var(--accent-color); color: white; font-weight: bold; }
+  .input-group { margin-bottom: 15px; }
+  .input-group label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.95em; color: #555; }
+  .input-group input[type="text"], .input-group textarea, .input-group select, .rank-box textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); background: #faf8f5; border-radius: 8px; font-size: 1em; outline: none; color: var(--primary-color); }
+  .input-group input:focus, .input-group textarea:focus, .input-group select:focus, .rank-box textarea:focus { border-color: var(--accent-color); background: #fff; }
+  .name-row { display: flex; gap: 8px; }
+  .name-row input { flex: 1; }
+  .edit-notice { font-size: 0.8em; color: var(--accent-color); margin-top: 6px; display: none; }
 
-        button.submit-btn { width: 100%; padding: 15px; background-color: var(--accent-color); color: white; border: none; border-radius: 10px; font-size: 1.05em; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.2s; }
-        button.submit-btn:hover { background-color: #a05a2b; }
-        button.submit-btn.secondary { background-color: var(--sub-btn-bg); }
-        button.submit-btn.outline { background-color: transparent; border: 2px solid var(--sub-btn-bg); color: var(--sub-btn-bg); }
-        button.submit-btn:disabled { background-color: #ccc; border:none; cursor: not-allowed; }
-        
-        .card { border: 1px solid var(--border-color); padding: 18px; border-radius: 12px; margin-bottom: 15px; background: #faf8f5; }
-        .card h3 { margin-top: 0; margin-bottom: 12px; color: var(--primary-color); border-bottom: 2px solid var(--border-color); padding-bottom: 8px; font-size: 1.1em; }
-        .result-circle { width: 28px; height: 28px; border-radius: 50%; display:inline-block; margin-right:4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05); }
-        
-        .history-item { padding: 15px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: background 0.2s; border-radius: 8px; }
-        .history-item:hover { background: #fdfaf5; }
-        .history-date { font-size: 0.8em; color: #999; margin-bottom: 4px; }
-        .history-bean { font-weight: bold; color: var(--primary-color); font-size: 1.05em; }
+  /* 홈 세션 카드 */
+  .live-sessions-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
+  .live-card { background: #fffaf5; border: 1px solid #fbdcbb; padding: 18px; border-radius: 14px; box-shadow: 0 2px 8px rgba(184,107,53,0.05); }
+  .live-card.closed { background: #fbf9f6; border-color: #e5ded4; }
+  .live-card.ranking-mode { background: #fdfdfa; border-color: #c98860; }
+  .live-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .bean-title { font-weight: bold; font-size: 1.1em; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  .bean-code { font-size: 0.78em; color: var(--accent-color); background: #fbeedc; padding: 3px 8px; border-radius: 6px; font-weight: bold; letter-spacing: 1px; white-space: nowrap; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .badges span { font-size: 0.75em; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
+  .badge-live { background: #e2f0cb; color: #2d6a4f; }
+  .badge-closed { background: #eee; color: #777; }
+  .badge-type { background: #1a1a1a; color: #ffd700; }
+  .badge-type.regular { background: #52b788; color: #fff; }
+  .badge-type.comment { background: #c98860; color: #fff; }
+  .live-card-btns { display: flex; gap: 8px; }
+  .live-card-btns button { flex: 1; padding: 11px; border-radius: 8px; font-size: 0.92em; font-weight: bold; cursor: pointer; border: none; }
+  .btn-eval { background: var(--accent-color); color: #fff; }
+  .btn-result { background: var(--tag-bg); color: var(--primary-color); }
 
-        /* 관리자 스타일 */
-        .admin-panel { background: #2b2420; color: #f4f1ea; padding: 25px; border-radius: 16px; margin-top: 15px; display: none; }
-        .admin-tab { display:flex; gap:10px; margin-bottom:20px; }
-        .admin-tab button { flex:1; padding:10px; background:#443b35; color:#aaa; border:none; border-radius:8px; font-weight:bold; cursor:pointer; }
-        .admin-tab button.active { background:var(--accent-color); color:white; }
-        .admin-action-btn { padding: 5px 8px; font-size: 0.82em; border-radius: 6px; border: none; cursor: pointer; background: #ede7de; color: #3c322c; font-weight: bold; }
-        
-        /* 랭킹 폼 스타일 */
-        .rank-box { background: white; border: 1px solid var(--border-color); padding: 15px; border-radius: 10px; margin-bottom: 15px; }
-        .rank-box h4 { margin:0 0 10px 0; font-size:1.05em; color:var(--primary-color); }
-    </style>
+  .fallback-toggle-area { text-align: center; margin-top: 15px; }
+  .link-btn { background: none; border: none; color: #8c7f75; font-size: 0.88em; cursor: pointer; text-decoration: underline; }
+  .fallback-box { background: #faf8f5; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); margin-top: 10px; display: none; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row .submit-btn { margin-top: 0; padding: 11px; }
+
+  /* 정규 폼 */
+  .form-h { margin: 30px 0 14px; font-size: 1.05em; }
+  .color-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 25px; justify-items: center; }
+  .color-chip { width: 100%; max-width: 45px; aspect-ratio: 1 / 1; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05), 0 2px 5px rgba(0,0,0,0.06); transition: all 0.2s; border: 3px solid transparent; }
+  .color-chip.selected { transform: scale(1.15); box-shadow: 0 4px 10px rgba(0,0,0,0.15); border-color: #3c322c; }
+  .selected-pool-container { border: 2px dashed var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 12px; background: #fdfbf7; min-height: 40px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .empty-pool-text { color: #a9a096; font-size: 0.9em; width: 100%; text-align: center; }
+  .pool-tag { background: var(--accent-color); color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 0.88em; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .pool-tag::after { content: '×'; font-weight: normal; opacity: 0.8; }
+  .custom-add-row { display: flex; gap: 8px; margin-bottom: 25px; }
+  .custom-add-row input { flex: 1; padding: 10px 14px; border: 1px solid var(--border-color); background: #faf8f5; border-radius: 8px; font-size: 1em; outline: none; }
+  .custom-add-row button { background: var(--sub-btn-bg); color: #fff; border: none; border-radius: 8px; padding: 0 16px; font-weight: bold; cursor: pointer; }
+  .accordion-item { border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: #faf8f5; }
+  .accordion-header { padding: 16px; font-weight: bold; font-size: 0.95em; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+  .accordion-header::after { content: '▼'; font-size: 0.8em; color: #a9a096; transition: transform 0.3s; }
+  .accordion-item.open .accordion-header::after { transform: rotate(180deg); }
+  .accordion-content { display: none; padding: 5px 15px 15px; border-top: 1px dashed var(--border-color); background: #fff; }
+  .accordion-item.open .accordion-content { display: block; }
+  .sub-category { font-size: 0.82em; color: var(--accent-color); margin: 15px 0 8px; font-weight: bold; border-bottom: 1px dashed #f0e9df; padding-bottom: 4px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tags.no-sub { margin-top: 12px; }
+  .tag { padding: 7px 13px; background: var(--tag-bg); border-radius: 18px; font-size: 0.85em; cursor: pointer; user-select: none; }
+  .tag.selected { background: var(--accent-color); color: #fff; font-weight: bold; }
+  .tag.static { cursor: default; }
+  .tag.static b { color: var(--accent-color); margin-left: 5px; }
+
+  /* 랭킹/코멘트 폼 */
+  .rank-box { background: #fff; border: 1px solid var(--border-color); padding: 15px; border-radius: 10px; margin-bottom: 15px; }
+  .rank-box h4 { margin: 0 0 10px; font-size: 1.02em; display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }
+
+  .submit-btn { width: 100%; padding: 15px; background: var(--accent-color); color: #fff; border: none; border-radius: 10px; font-size: 1.05em; font-weight: bold; cursor: pointer; margin-top: 10px; }
+  .submit-btn.secondary { background: var(--sub-btn-bg); }
+  .submit-btn.dark { background: #1a1a1a; color: #ffd700; }
+  .submit-btn.outline { background: transparent; border: 2px solid var(--sub-btn-bg); color: var(--sub-btn-bg); }
+  .submit-btn.small { width: auto; margin: 0; padding: 0 14px; font-size: 0.85em; }
+  .submit-btn:disabled { background: #ccc; color: #fff; border: none; cursor: not-allowed; }
+
+  /* 결과 화면 */
+  .meta-line { text-align: center; font-size: 0.8em; color: #8c7f75; margin-bottom: 18px; }
+  .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #52b788; margin-right: 5px; vertical-align: middle; animation: pulse 2s infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; } }
+  .view-toggle { display: flex; background: var(--tag-bg); border-radius: 10px; padding: 4px; margin-bottom: 14px; }
+  .view-toggle button { flex: 1; border: none; background: transparent; padding: 10px; border-radius: 8px; font-size: 0.95em; font-weight: bold; color: #8c7f75; cursor: pointer; }
+  .view-toggle button.on { background: #fff; color: var(--primary-color); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+  .cup-nav { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 12px; margin-bottom: 6px; position: sticky; top: 0; background: var(--card-bg); z-index: 5; scrollbar-width: none; }
+  .cup-nav::-webkit-scrollbar { display: none; }
+  .cup-nav a { flex-shrink: 0; text-decoration: none; background: var(--tag-bg); color: var(--primary-color); padding: 6px 12px; border-radius: 16px; font-size: 0.82em; font-weight: bold; white-space: nowrap; }
+
+  .cup-card { border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 14px; overflow: hidden; scroll-margin-top: 56px; }
+  .cup-head { background: #faf8f5; padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; border-bottom: 1px solid var(--border-color); }
+  .cup-num { flex-shrink: 0; min-width: 28px; height: 28px; border-radius: 14px; background: var(--accent-color); color: #fff; font-weight: bold; font-size: 0.85em; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+  .cup-name { font-weight: bold; line-height: 1.35; flex: 1; word-break: keep-all; overflow-wrap: anywhere; }
+  .cup-count { flex-shrink: 0; font-size: 0.75em; color: #8c7f75; margin-top: 4px; }
+  .cup-score { flex-shrink: 0; font-size: 0.78em; color: var(--accent-color); font-weight: bold; margin-top: 4px; }
+  .comment-row { padding: 12px 16px; border-bottom: 1px dashed #f0e9df; }
+  .comment-row:last-child { border-bottom: none; }
+  .who { display: inline-block; font-size: 0.78em; font-weight: bold; color: var(--accent-color); background: #fbeedc; padding: 2px 8px; border-radius: 6px; margin-bottom: 6px; }
+  .comment-text { font-size: 0.92em; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
+  .comment-row.empty .comment-text { color: #b5a99f; font-size: 0.82em; }
+
+  .person-card { border: 1px solid var(--border-color); border-left: 4px solid #c98860; border-radius: 12px; padding: 16px; margin-bottom: 14px; background: #faf8f5; }
+  .person-card h4 { margin: 0 0 10px; font-size: 1.02em; }
+  .p-item { margin-bottom: 10px; font-size: 0.9em; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+  .p-item .p-label { display: block; font-size: 0.8em; font-weight: bold; color: var(--accent-color); margin-bottom: 2px; }
+  .p-item.overall { border-top: 1px dashed var(--border-color); padding-top: 10px; }
+
+  .section-title { font-size: 1.02em; margin: 26px 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--border-color); }
+  .overall-card { background: #fff5eb; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+  .summary-box { background: #fff5eb; padding: 15px; border-radius: 10px; margin-bottom: 18px; }
+  .sum-label { font-weight: bold; font-size: 0.9em; margin: 4px 0 8px; }
+  .summary-box > div + .sum-label { margin-top: 14px; }
+  .result-circle { width: 28px; height: 28px; border-radius: 50%; display: inline-block; margin-right: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); vertical-align: middle; }
+  .rank-summary { background: #fffcf5; border: 1px solid #fbeedc; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .rank-summary div { font-weight: bold; margin-bottom: 6px; }
+  .rank-summary div:last-child { margin-bottom: 0; }
+  .rank-summary small { font-weight: normal; color: #888; margin-left: 4px; }
+
+  /* 아카이브 */
+  .history-item { padding: 15px 10px; border-bottom: 1px solid var(--border-color); cursor: pointer; border-radius: 8px; }
+  .history-item:active { background: #fdfaf5; }
+  .history-date { font-size: 0.8em; color: #999; margin-bottom: 4px; }
+  .history-bean { font-weight: bold; font-size: 1.05em; word-break: keep-all; overflow-wrap: anywhere; }
+  .code-chip { font-size: 0.75em; margin-top: 6px; background: var(--tag-bg); display: inline-block; padding: 2px 8px; border-radius: 10px; }
+
+  /* 관리자 */
+  .admin-panel { background: #2b2420; color: #f4f1ea; padding: 22px; border-radius: 16px; margin-top: 15px; display: none; }
+  .admin-panel h3 { margin-top: 0; color: #fbdcbb; }
+  .admin-panel label { color: #ddd !important; }
+  .admin-panel input[type="text"], .admin-panel select { background: #1a1a1a !important; color: #fff !important; border: 1px solid #555 !important; }
+  .admin-tab { display: flex; gap: 10px; margin-bottom: 20px; }
+  .admin-tab button { flex: 1; padding: 10px; background: #443b35; color: #aaa; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  .admin-tab button.active { background: var(--accent-color); color: #fff; }
+  .admin-item { background: #3c322c; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9em; }
+  .admin-item-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .admin-samples { font-size: 0.82em; color: #fbdcbb; margin-bottom: 8px; background: #2b2420; padding: 6px 8px; border-radius: 6px; }
+  .admin-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+  .admin-action-btn { padding: 6px 9px; font-size: 0.82em; border-radius: 6px; border: none; cursor: pointer; background: #ede7de; color: #3c322c; font-weight: bold; }
+  .admin-action-btn.warn { background: #555; color: #eee; }
+</style>
 </head>
 <body>
 
-    <div class="brand-logo" onclick="location.reload()" style="cursor:pointer;">
-        No Doubt
-        <span>COFFEE ROASTERS</span>
+<div class="loading" id="loading">불러오는 중… ⏳</div>
+<div class="brand-logo" id="brand">No Doubt<span>COFFEE ROASTERS</span></div>
+
+<!-- 1. 홈 -->
+<div class="app-section active" id="menuSection">
+  <h2 class="sec-h">☕ 커핑 세션 목록</h2>
+  <div class="live-sessions-container" id="liveSessions"><div class="muted-center">세션을 불러오는 중... ⏳</div></div>
+
+  <div class="fallback-toggle-area">
+    <button class="link-btn" data-act="toggle-fallback">비상 코드로 직접 입장하기 ▾</button>
+    <div class="fallback-box" id="fallbackBox">
+      <div class="input-group" style="margin-bottom:10px;"><input type="text" id="codeInput" placeholder="입장 코드 입력 (예: 777)" style="text-align:center; letter-spacing:2px;" autocapitalize="characters"></div>
+      <div class="btn-row">
+        <button class="submit-btn" data-act="code-open" data-mode="eval">평가 시작</button>
+        <button class="submit-btn secondary" data-act="code-open" data-mode="result">결과 확인</button>
+      </div>
     </div>
+  </div>
 
-    <!-- 🔑 1. 메인 홈 화면 -->
-    <div class="app-section active" id="menuSection">
-        <h2 style="margin-top: 0; font-size: 1.15em; color: var(--accent-color);">☕ 커핑 세션 목록</h2>
-        <div class="live-sessions-container" id="liveSessionsContainer"><div style="text-align:center; color:#888; margin:20px 0;">세션을 불러오는 중... ⏳</div></div>
+  <hr class="divider">
+  <h2 class="sec-h" style="color:var(--primary-color);">🗂️ 지난 커핑 아카이브</h2>
+  <button class="submit-btn outline" data-act="history">과거 기록 찾기</button>
 
-        <div class="fallback-toggle-area">
-            <button class="fallback-toggle-btn" onclick="toggleFallbackBox()">비상 코드로 직접 입장하기 ▾</button>
-            <div class="fallback-box" id="fallbackBox">
-                <div class="input-group" style="margin-bottom: 10px;"><input type="text" id="mainCodeInput" placeholder="입장 코드 입력 (예: 777)" style="text-align: center; font-size: 1em; letter-spacing: 2px;"></div>
-                <div style="display: flex; gap: 8px;"><button class="submit-btn" style="margin-top:0; padding:10px;" onclick="startAction('eval')">평가 시작</button><button class="submit-btn secondary" style="margin-top:0; padding:10px;" onclick="startAction('result')">결과 확인</button></div>
-            </div>
-        </div>
+  <div style="text-align:center; margin-top:40px;"><button class="link-btn" style="color:#b5a99f;" data-act="admin-open">🔒 관리자 모드</button></div>
 
-        <hr class="divider">
-        <h2 style="margin-top: 0; font-size: 1.15em; color: #4a6fa5;">🔬 로스팅 배치 비교 모드 (정규 폼 전용)</h2>
-        <button class="submit-btn outline" onclick="showSection('compareSetupSection')">비교 모드 열기</button>
-        <hr class="divider">
-        <h2 style="margin-top: 0; font-size: 1.15em; color: #3c322c;">🗂️ 지난 커핑 아카이브</h2>
-        <button class="submit-btn outline" onclick="openHistory()">과거 기록 찾기</button>
-
-        <div style="text-align: center; margin-top: 40px;"><button style="background:none; border:none; color:#b5a99f; font-size:0.85em; cursor:pointer; text-decoration:underline;" onclick="tryOpenAdmin()">🔒 관리자 모드</button></div>
-        
-        <!-- 🔒 관리자 패널 -->
-        <div class="admin-panel" id="adminPanel">
-            <h3 style="margin-top:0; color:#fbdcbb;">🛠️ 새 커핑 오픈하기</h3>
-            <div class="admin-tab">
-                <button id="tabRegular" class="active" onclick="setAdminTab('regular')">☕ 정규 (1컵)</button>
-                <button id="tabRanking" onclick="setAdminTab('ranking')">🏆 다중 컵 랭킹/코멘트</button>
-            </div>
-            
-            <div id="adminRegularSetup">
-                <div class="input-group"><label style="color:#ddd;">원두 정보</label><input type="text" id="newBeanRegular" placeholder="예: 에티오피아 무산소 워시드" style="background:#1a1a1a; color:white; border:1px solid #555;"></div>
-            </div>
-            
-            <div id="adminRankingSetup" style="display:none;">
-                <div class="input-group"><label style="color:#ddd;">세션명</label><input type="text" id="newBeanRanking" placeholder="예: 게이샤 멸망전 또는 3종 비교" style="background:#1a1a1a; color:white; border:1px solid #555;"></div>
-                <div style="display:flex; gap:10px; flex-direction: column;">
-                    <div class="input-group" style="margin-bottom:5px;"><label style="color:#ddd;">샘플 목록 (쉼표로 구분)</label><input type="text" id="rankSamples" placeholder="예: 1, 2, 3 또는 콜롬비아, 에티오피아" style="background:#1a1a1a; color:white; border:1px solid #555; font-size:0.9em;"></div>
-                    <div class="input-group" style="margin-bottom:0;"><label style="color:#ddd;">픽(Pick) 개수 설정</label>
-                        <select id="rankPicks" style="background:#1a1a1a; color:white; border:1px solid #555;">
-                            <option value="3" selected>Top 3까지 선택</option>
-                            <option value="2">Top 2까지 선택</option>
-                            <option value="1">Top 1만 선택</option>
-                            <option value="0">순위 안 매김 (각 컵 느낌만 코멘트)</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-            <button class="submit-btn" style="margin-top:20px;" onclick="addNewSession()">오픈하기 (랜덤 코드 자동발급)</button>
-
-            <hr style="border:0; border-top:1px solid #444; margin:20px 0;">
-            <h4 style="margin:0 0 10px 0; font-size:0.95em; color:#fbdcbb;">📌 세션 관리</h4>
-            <div id="adminSessionList"><div style="font-size:0.85em; color:#aaa;">목록 불러오는 중...</div></div>
-            <button class="submit-btn outline" style="border-color:#777; color:#ccc; margin-top:15px;" onclick="document.getElementById('adminPanel').style.display='none'">닫기</button>
-        </div>
+  <div class="admin-panel" id="adminPanel">
+    <h3>🛠️ 새 커핑 오픈하기</h3>
+    <div class="admin-tab">
+      <button id="tabRegular" class="active" data-act="admin-tab" data-tab="regular">☕ 정규 (1컵)</button>
+      <button id="tabRanking" data-act="admin-tab" data-tab="ranking">🏆 다중 컵 랭킹/코멘트</button>
     </div>
-
-    <!-- 📝 2. 정규 커핑 평가 폼 (1컵) -->
-    <div class="app-section" id="formSection">
-        <div class="bean-display" id="currentBeanInfo"></div>
-        <div class="input-group">
-            <label>평가자 이름</label>
-            <div style="display:flex; gap:8px;">
-                <input type="text" id="cupperName" placeholder="이름을 입력하세요" onblur="checkExistingSubmission('regular')">
-                <button type="button" class="submit-btn secondary" style="width:auto; margin:0; padding:0 14px; font-size:0.85em;" onclick="loadMySubmission('regular')">불러오기</button>
-            </div>
-            <div id="editNoticeRegular" style="font-size:0.78em; color:var(--accent-color); margin-top:4px; display:none;">💡 기존에 제출한 기록이 있습니다. 내용을 불러와 수정 후 재제출할 수 있습니다!</div>
-        </div>
-        <h3 style="margin-top:30px; font-size:1.05em;">🎨 1. 시각적 연상</h3>
-        <div class="color-grid">
-            <div class="color-chip" style="background-color: #FFD1DC;" data-bg="#FFD1DC" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #FFA6B5;" data-bg="#FFA6B5" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #FF4D6D;" data-bg="#FF4D6D" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #D00000;" data-bg="#D00000" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #7B111F;" data-bg="#7B111F" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #4A0E17;" data-bg="#4A0E17" onclick="toggleColor(this)"></div>
-            <div class="color-chip" style="background-color: #FFE699;" data-bg="#FFE699" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #FFD60A;" data-bg="#FFD60A" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #FFB703;" data-bg="#FFB703" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #FB8500;" data-bg="#FB8500" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #E76F51;" data-bg="#E76F51" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #A04000;" data-bg="#A04000" onclick="toggleColor(this)"></div>
-            <div class="color-chip" style="background-color: #E2F0CB;" data-bg="#E2F0CB" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #B1C15F;" data-bg="#B1C15F" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #8CB369;" data-bg="#8CB369" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #40916C;" data-bg="#40916C" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #2A9D8F;" data-bg="#2A9D8F" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #1B4332;" data-bg="#1B4332" onclick="toggleColor(this)"></div>
-            <div class="color-chip" style="background-color: #A2D2FF;" data-bg="#A2D2FF" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #CDB4DB;" data-bg="#CDB4DB" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #7209B7;" data-bg="#7209B7" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #DDB892;" data-bg="#DDB892" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #C98860;" data-bg="#C98860" onclick="toggleColor(this)"></div><div class="color-chip" style="background-color: #5C4033;" data-bg="#5C4033" onclick="toggleColor(this)"></div>
-        </div>
-        <h3 style="margin-top:35px; font-size:1.05em; margin-bottom:10px;">🏷️ 2. 향미 노트</h3>
-        <div class="selected-pool-container" id="selectedPool"><div class="empty-pool-text" id="emptyPoolText">선택하거나 입력해주세요.</div></div>
-        <div class="custom-add-row"><input type="text" id="customNoteInput" placeholder="직접 입력 ➔" onkeypress="if(event.keyCode==13) addCustomNote()"><button type="button" onclick="addCustomNote()">추가</button></div>
-        <div class="accordion-item"><div class="accordion-header" onclick="toggleAccordion(this)">🍓 1. 과일 (Fruity)</div><div class="accordion-content"><div class="sub-category">감귤류</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">레몬</div><div class="tag" onclick="toggleSelectTag(this)">라임</div><div class="tag" onclick="toggleSelectTag(this)">자몽</div><div class="tag" onclick="toggleSelectTag(this)">오렌지</div><div class="tag" onclick="toggleSelectTag(this)">귤</div><div class="tag" onclick="toggleSelectTag(this)">청귤</div></div><div class="sub-category">사과/배</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">청사과</div><div class="tag" onclick="toggleSelectTag(this)">적사과</div><div class="tag" onclick="toggleSelectTag(this)">배</div></div><div class="sub-category">멜론</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">참외</div><div class="tag" onclick="toggleSelectTag(this)">수박</div><div class="tag" onclick="toggleSelectTag(this)">멜론</div></div><div class="sub-category">포도/와인</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">청포도</div><div class="tag" onclick="toggleSelectTag(this)">적포도</div><div class="tag" onclick="toggleSelectTag(this)">캠벨포도</div><div class="tag" onclick="toggleSelectTag(this)">백포도주</div></div><div class="sub-category">열대과일</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">리치</div><div class="tag" onclick="toggleSelectTag(this)">패션후르츠</div><div class="tag" onclick="toggleSelectTag(this)">파인애플</div><div class="tag" onclick="toggleSelectTag(this)">망고</div><div class="tag" onclick="toggleSelectTag(this)">파파야</div><div class="tag" onclick="toggleSelectTag(this)">키위</div><div class="tag" onclick="toggleSelectTag(this)">바나나</div></div><div class="sub-category">핵과류</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">백도</div><div class="tag" onclick="toggleSelectTag(this)">황도</div><div class="tag" onclick="toggleSelectTag(this)">천도복숭아</div><div class="tag" onclick="toggleSelectTag(this)">살구</div><div class="tag" onclick="toggleSelectTag(this)">자두</div><div class="tag" onclick="toggleSelectTag(this)">체리</div></div><div class="sub-category">베리류</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">크랜베리</div><div class="tag" onclick="toggleSelectTag(this)">라즈베리</div><div class="tag" onclick="toggleSelectTag(this)">딸기</div><div class="tag" onclick="toggleSelectTag(this)">블루베리</div><div class="tag" onclick="toggleSelectTag(this)">블루베리 잼</div><div class="tag" onclick="toggleSelectTag(this)">블랙베리</div><div class="tag" onclick="toggleSelectTag(this)">블랙커런트</div></div><div class="sub-category">건과일</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">건포도</div><div class="tag" onclick="toggleSelectTag(this)">대추야자</div><div class="tag" onclick="toggleSelectTag(this)">건자두(푸룬)</div><div class="tag" onclick="toggleSelectTag(this)">말린 무화과</div></div></div></div>
-        <div class="accordion-item"><div class="accordion-header" onclick="toggleAccordion(this)">🌸 2. 꽃 / 차 (Floral & Tea)</div><div class="accordion-content"><div class="sub-category">꽃 (Floral)</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">아카시아</div><div class="tag" onclick="toggleSelectTag(this)">자스민</div><div class="tag" onclick="toggleSelectTag(this)">장미</div><div class="tag" onclick="toggleSelectTag(this)">히비스커스</div><div class="tag" onclick="toggleSelectTag(this)">라벤더</div><div class="tag" onclick="toggleSelectTag(this)">오렌지 블라썸</div><div class="tag" onclick="toggleSelectTag(this)">캐모마일</div><div class="tag" onclick="toggleSelectTag(this)">목련</div></div><div class="sub-category">차 (Tea)</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">베르가못</div><div class="tag" onclick="toggleSelectTag(this)">레몬버베나</div><div class="tag" onclick="toggleSelectTag(this)">녹차</div><div class="tag" onclick="toggleSelectTag(this)">홍차</div><div class="tag" onclick="toggleSelectTag(this)">얼그레이</div><div class="tag" onclick="toggleSelectTag(this)">우롱차</div></div></div></div>
-        <div class="accordion-item"><div class="accordion-header" onclick="toggleAccordion(this)">🍫 3. 단맛 (Sweet)</div><div class="accordion-content"><div class="tags" style="margin-top:10px;"><div class="tag" onclick="toggleSelectTag(this)">바닐라</div><div class="tag" onclick="toggleSelectTag(this)">꿀</div><div class="tag" onclick="toggleSelectTag(this)">버터</div><div class="tag" onclick="toggleSelectTag(this)">카라멜</div><div class="tag" onclick="toggleSelectTag(this)">메이플 시럽</div><div class="tag" onclick="toggleSelectTag(this)">브라운 슈가</div><div class="tag" onclick="toggleSelectTag(this)">마시멜로</div><div class="tag" onclick="toggleSelectTag(this)">솜사탕</div></div></div></div>
-        <div class="accordion-item"><div class="accordion-header" onclick="toggleAccordion(this)">🥜 4. 견과 / 초콜릿</div><div class="accordion-content"><div class="sub-category">견과류</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">땅콩</div><div class="tag" onclick="toggleSelectTag(this)">호두</div><div class="tag" onclick="toggleSelectTag(this)">피칸</div><div class="tag" onclick="toggleSelectTag(this)">아몬드</div><div class="tag" onclick="toggleSelectTag(this)">헤이즐넛</div></div><div class="sub-category">초콜릿</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">밀크 초콜릿</div><div class="tag" onclick="toggleSelectTag(this)">다크 초콜릿</div><div class="tag" onclick="toggleSelectTag(this)">카카오 닙스</div></div></div></div>
-        <div class="accordion-item"><div class="accordion-header" onclick="toggleAccordion(this)">🌾 5. 곡물 / 향신료 / 발효</div><div class="accordion-content"><div class="sub-category">곡물</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">그래놀라</div><div class="tag" onclick="toggleSelectTag(this)">토스트</div><div class="tag" onclick="toggleSelectTag(this)">오트밀</div></div><div class="sub-category">향신료/허브</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">계피</div><div class="tag" onclick="toggleSelectTag(this)">넛맥</div><div class="tag" onclick="toggleSelectTag(this)">세이지</div><div class="tag" onclick="toggleSelectTag(this)">딜</div><div class="tag" onclick="toggleSelectTag(this)">애플민트</div><div class="tag" onclick="toggleSelectTag(this)">바질</div><div class="tag" onclick="toggleSelectTag(this)">유칼립투스</div></div><div class="sub-category">발효</div><div class="tags"><div class="tag" onclick="toggleSelectTag(this)">와이니(Winey)</div><div class="tag" onclick="toggleSelectTag(this)">럼/위스키</div><div class="tag" onclick="toggleSelectTag(this)">요거트</div><div class="tag" onclick="toggleSelectTag(this)">콤부차</div><div class="tag" onclick="toggleSelectTag(this)">펑키(Funky)</div></div></div></div>
-
-        <div class="input-group" style="margin-top: 25px;"><label>한줄평 / 종합 의견</label><textarea id="oneLiner" rows="3" placeholder="예: 첫 모금에 화사한 플로럴이 퍼집니다."></textarea></div>
-        <button class="submit-btn" id="submitBtn" onclick="submitRegular()">제출 및 수정하기</button>
-        <button class="submit-btn outline" onclick="location.reload()">취소</button>
+    <div id="adminRegularSetup">
+      <div class="input-group"><label>원두 정보</label><input type="text" id="newBeanRegular" placeholder="예: 에티오피아 무산소 워시드"></div>
     </div>
-
-    <!-- 🏆 3. 블라인드 랭킹 평가 폼 -->
-    <div class="app-section" id="rankingFormSection">
-        <div class="bean-display" id="rankingBeanInfo" style="background: #1a1a1a; color: #ffd700;"></div>
-        <div class="input-group">
-            <label>평가자 이름</label>
-            <div style="display:flex; gap:8px;">
-                <input type="text" id="rankingName" placeholder="이름을 입력하세요" onblur="checkExistingSubmission('ranking')">
-                <button type="button" class="submit-btn secondary" style="width:auto; margin:0; padding:0 14px; font-size:0.85em; background:#444;" onclick="loadMySubmission('ranking')">불러오기</button>
-            </div>
-            <div id="editNoticeRanking" style="font-size:0.78em; color:#ffd700; margin-top:4px; display:none;">💡 기존에 제출한 기록이 있습니다. 내용을 불러와 수정 후 재제출할 수 있습니다!</div>
-        </div>
-        <div id="rankingPickContainer"></div>
-        <div class="input-group" style="margin-top:20px;"><label>전체 총평 (선택)</label><textarea id="rankingOverall" rows="3" placeholder="세션 전체에 대한 느낌을 자유롭게 적어주세요."></textarea></div>
-        <button class="submit-btn" id="submitRankBtn" style="background: #1a1a1a; color: #ffd700;" onclick="submitRanking()">투표 수정 및 제출하기</button>
-        <button class="submit-btn outline" onclick="location.reload()">취소</button>
+    <div id="adminRankingSetup" style="display:none;">
+      <div class="input-group"><label>세션명</label><input type="text" id="newBeanRanking" placeholder="예: 게이샤 멸망전 또는 3종 비교"></div>
+      <div class="input-group"><label>샘플 목록 (쉼표로 구분)</label><input type="text" id="rankSamples" placeholder="예: 1, 2, 3 또는 콜롬비아, 에티오피아"></div>
+      <div class="input-group"><label>픽(Pick) 개수 설정</label>
+        <select id="rankPicks">
+          <option value="3">Top 3까지 선택</option>
+          <option value="2">Top 2까지 선택</option>
+          <option value="1">Top 1만 선택</option>
+          <option value="0" selected>순위 안 매김 (각 컵 느낌만 코멘트)</option>
+        </select>
+      </div>
     </div>
+    <button class="submit-btn" data-act="admin-create">오픈하기 (랜덤 코드 자동발급)</button>
+    <hr style="border:0; border-top:1px solid #444; margin:20px 0;">
+    <h4 style="margin:0 0 10px; font-size:0.95em; color:#fbdcbb;">📌 세션 관리</h4>
+    <div id="adminSessionList"></div>
+    <button class="submit-btn outline" style="border-color:#777; color:#ccc; margin-top:15px;" data-act="admin-close">닫기</button>
+  </div>
+</div>
 
-    <!-- 📊 4. 대시보드 (정규 / 랭킹 공용 컨테이너) -->
-    <div class="app-section" id="dashboardSection">
-        <div class="bean-display" id="resultBeanInfo" style="background-color: var(--sub-btn-bg);"></div>
-        <div id="resultContentArea"><div style="text-align:center; color:#888;">데이터 불러오는 중...</div></div>
-        <button class="submit-btn secondary" style="margin-top: 25px;" onclick="location.reload()">메인으로 돌아가기</button>
+<!-- 2. 정규 커핑 폼 (1컵) -->
+<div class="app-section" id="formSection">
+  <div class="bean-display" id="formTitle"></div>
+  <div class="input-group">
+    <label>평가자 이름</label>
+    <div class="name-row">
+      <input type="text" id="cupperName" placeholder="이름을 입력하세요">
+      <button class="submit-btn secondary small" data-act="load-mine" data-form="regular">불러오기</button>
     </div>
+    <div class="edit-notice" id="noticeRegular">💡 이 이름으로 제출한 기록이 있어요. '불러오기'로 불러와서 고칠 수 있어요.</div>
+  </div>
+  <h3 class="form-h">🎨 1. 시각적 연상</h3>
+  <div class="color-grid" id="colorGrid"></div>
+  <h3 class="form-h">🏷️ 2. 향미 노트</h3>
+  <div class="selected-pool-container" id="selectedPool"></div>
+  <div class="custom-add-row"><input type="text" id="customNoteInput" placeholder="직접 입력 ➔"><button data-act="add-custom">추가</button></div>
+  <div id="tagAccordion"></div>
+  <div class="input-group" style="margin-top:25px;"><label>한줄평 / 종합 의견</label><textarea id="oneLiner" rows="3" placeholder="예: 첫 모금에 화사한 플로럴이 퍼집니다."></textarea></div>
+  <button class="submit-btn" id="submitRegularBtn" data-act="submit-regular">제출 및 수정하기</button>
+  <button class="submit-btn outline" data-act="home">취소</button>
+</div>
 
-    <!-- 🔬 5. 비교 모드 -->
-    <div class="app-section" id="compareSetupSection">
-        <h2 style="margin-top: 0; color: #4a6fa5;">비교 모드 (정규 커핑 전용)</h2>
-        <div class="input-group"><label>A 샘플 코드</label><input type="text" id="compCode1"></div>
-        <div class="input-group"><label>B 샘플 코드</label><input type="text" id="compCode2"></div>
-        <button class="submit-btn" style="background-color: #4a6fa5;" onclick="startCompare()">비교하기</button>
-        <button class="submit-btn outline" onclick="location.reload()">취소</button>
+<!-- 3. 랭킹 / 컵별 코멘트 폼 -->
+<div class="app-section" id="rankingFormSection">
+  <div class="bean-display dark" id="rankTitle"></div>
+  <div class="input-group">
+    <label>평가자 이름</label>
+    <div class="name-row">
+      <input type="text" id="rankingName" placeholder="이름을 입력하세요">
+      <button class="submit-btn secondary small" style="background:#444;" data-act="load-mine" data-form="ranking">불러오기</button>
     </div>
-    <div class="app-section" id="compareDashboardSection" style="max-width: 100%; padding: 20px;">
-        <h2 style="margin-top:0; color:#4a6fa5; text-align:center;">비교 분석</h2>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-            <div><div class="bean-display" id="compBean1" style="background:#4a6fa5; padding:10px; font-size:0.9em;"></div><div id="compRes1"></div></div>
-            <div><div class="bean-display" id="compBean2" style="background:#b86b35; padding:10px; font-size:0.9em;"></div><div id="compRes2"></div></div>
-        </div>
-        <button class="submit-btn outline" style="margin-top: 30px;" onclick="location.reload()">돌아가기</button>
-    </div>
+    <div class="edit-notice" id="noticeRanking">💡 이 이름으로 제출한 기록이 있어요. '불러오기'로 불러와서 고칠 수 있어요.</div>
+  </div>
+  <div id="rankingFields"></div>
+  <div class="input-group" style="margin-top:20px;"><label>전체 총평 (선택)</label><textarea id="rankingOverall" rows="3" placeholder="세션 전체에 대한 느낌을 자유롭게 적어주세요."></textarea></div>
+  <button class="submit-btn dark" id="submitRankingBtn" data-act="submit-ranking">제출 및 수정하기</button>
+  <button class="submit-btn outline" data-act="home">취소</button>
+</div>
 
-    <!-- 🗂️ 6. 아카이브 -->
-    <div class="app-section" id="historySection">
-        <h2 style="margin-top: 0; color: var(--primary-color);">🗂️ 커핑 기록</h2>
-        <div id="historyListContainer"></div>
-        <button class="submit-btn outline" style="margin-top: 25px;" onclick="location.reload()">돌아가기</button>
-    </div>
+<!-- 4. 결과 -->
+<div class="app-section" id="dashboardSection">
+  <div class="bean-display result" id="resultTitle"></div>
+  <div class="meta-line" id="resultMeta"></div>
+  <div class="view-toggle" id="viewToggle">
+    <button id="vCup" class="on" data-act="view" data-view="cup">☕ 컵별 보기</button>
+    <button id="vPerson" data-act="view" data-view="person">👤 사람별 보기</button>
+  </div>
+  <div id="resultContent"></div>
+  <button class="submit-btn" id="goEvalBtn" data-act="go-eval" style="margin-top:22px;">✍️ 내 평가 쓰기 / 고치기</button>
+  <button class="submit-btn secondary" data-act="home">메인으로 돌아가기</button>
+</div>
 
-    <script>
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwpTu3I_mt-UeNUQ-QwTmFf4uJLbyqhaeMqCUxXsbXGZPDV9xmY5WG9FzHwNBAmxNAQ-g/exec";
+<!-- 5. 아카이브 -->
+<div class="app-section" id="historySection">
+  <h2 style="margin-top:0;">🗂️ 커핑 기록</h2>
+  <div class="input-group"><input type="text" id="historySearch" placeholder="🔍 원두·세션 이름이나 코드로 찾기"></div>
+  <div id="historyList"></div>
+  <button class="submit-btn outline" style="margin-top:25px;" data-act="home">돌아가기</button>
+</div>
 
-        let currentSession = {}; let autoRefreshInterval = null; let customTagsList = []; let sessionMap = {};
-        const fmtTxt = (txt) => (txt || '').replace(/\n/g, '<br>');
+<script>
+const API = "https://script.google.com/macros/s/AKfycbwpTu3I_mt-UeNUQ-QwTmFf4uJLbyqhaeMqCUxXsbXGZPDV9xmY5WG9FzHwNBAmxNAQ-g/exec";
 
-        window.addEventListener('DOMContentLoaded', loadLiveSessions);
+const COLORS = ["#FFD1DC","#FFA6B5","#FF4D6D","#D00000","#7B111F","#4A0E17",
+                "#FFE699","#FFD60A","#FFB703","#FB8500","#E76F51","#A04000",
+                "#E2F0CB","#B1C15F","#8CB369","#40916C","#2A9D8F","#1B4332",
+                "#A2D2FF","#CDB4DB","#7209B7","#DDB892","#C98860","#5C4033"];
 
-        function setAdminTab(type) {
-            document.getElementById('tabRegular').classList.remove('active');
-            document.getElementById('tabRanking').classList.remove('active');
-            document.getElementById('adminRegularSetup').style.display = 'none';
-            document.getElementById('adminRankingSetup').style.display = 'none';
-            if(type === 'regular') { document.getElementById('tabRegular').classList.add('active'); document.getElementById('adminRegularSetup').style.display = 'block'; }
-            else { document.getElementById('tabRanking').classList.add('active'); document.getElementById('adminRankingSetup').style.display = 'block'; }
-        }
+const TAGS = [
+  { title: "🍓 1. 과일 (Fruity)", groups: [
+    ["감귤류", ["레몬","라임","자몽","오렌지","귤","청귤"]],
+    ["사과/배", ["청사과","적사과","배"]],
+    ["멜론", ["참외","수박","멜론"]],
+    ["포도/와인", ["청포도","적포도","캠벨포도","백포도주"]],
+    ["열대과일", ["리치","패션후르츠","파인애플","망고","파파야","키위","바나나"]],
+    ["핵과류", ["백도","황도","천도복숭아","살구","자두","체리"]],
+    ["베리류", ["크랜베리","라즈베리","딸기","블루베리","블루베리 잼","블랙베리","블랙커런트"]],
+    ["건과일", ["건포도","대추야자","건자두(푸룬)","말린 무화과"]] ] },
+  { title: "🌸 2. 꽃 / 차 (Floral & Tea)", groups: [
+    ["꽃 (Floral)", ["아카시아","자스민","장미","히비스커스","라벤더","오렌지 블라썸","캐모마일","목련"]],
+    ["차 (Tea)", ["베르가못","레몬버베나","녹차","홍차","얼그레이","우롱차"]] ] },
+  { title: "🍫 3. 단맛 (Sweet)", groups: [
+    ["", ["바닐라","꿀","버터","카라멜","메이플 시럽","브라운 슈가","마시멜로","솜사탕"]] ] },
+  { title: "🥜 4. 견과 / 초콜릿", groups: [
+    ["견과류", ["땅콩","호두","피칸","아몬드","헤이즐넛"]],
+    ["초콜릿", ["밀크 초콜릿","다크 초콜릿","카카오 닙스"]] ] },
+  { title: "🌾 5. 곡물 / 향신료 / 발효", groups: [
+    ["곡물", ["그래놀라","토스트","오트밀"]],
+    ["향신료/허브", ["계피","넛맥","세이지","딜","애플민트","바질","유칼립투스"]],
+    ["발효", ["와이니(Winey)","럼/위스키","요거트","콤부차","펑키(Funky)"]] ] }
+];
 
-        async function loadLiveSessions() {
-            const container = document.getElementById('liveSessionsContainer');
-            try {
-                const res = await fetch(GOOGLE_SCRIPT_URL + "?action=sessions"); const sessions = await res.json();
-                if(sessions.length === 0) { container.innerHTML = "<p style='text-align:center; color:#888;'>열려있는 세션이 없습니다.</p>"; return; }
-                let html = ""; sessionMap = {};
-                sessions.forEach(s => {
-                    sessionMap[s.accessCode] = s; const isClosed = s.status === "마감"; const isRank = s.type === "ranking";
-                    const badge = isRank ? '<span class="badge-type">🏆 랭킹/다중컵</span>' : '<span class="badge-type" style="background:#52b788; color:white;">☕ 정규</span>';
-                    html += `
-                        <div class="live-card ${isClosed ? 'closed' : ''} ${isRank ? 'ranking-mode' : ''}">
-                            <div class="live-card-top">
-                                <div class="bean-title">${s.beanInfo}</div>
-                                <div style="display:flex; align-items:center;">${badge}${isClosed ? '<span class="badge-closed">종료됨</span>' : '<span class="badge-live">진행 중</span>'}&nbsp;<span class="bean-code">${s.accessCode}</span></div>
-                            </div>
-                            <div class="live-card-btns">
-                                ${isClosed ? `<button class="btn-result" style="width:100%;" onclick="openSession('${s.accessCode}', 'result')">결과 보기</button>`
-                                           : `<button class="btn-eval" onclick="openSession('${s.accessCode}', 'eval')">평가하기</button><button class="btn-result" onclick="openSession('${s.accessCode}', 'result')">결과 보기</button>`}
-                            </div>
-                        </div>`;
-                }); container.innerHTML = html;
-            } catch(e) { container.innerHTML = "<p style='color:red;'>로딩 실패</p>"; }
-        }
+const MEDAL = ["🥇", "🥈", "🥉"];
 
-        function openSession(code, actionType) {
-            currentSession = sessionMap[code] || { accessCode: code, beanInfo: "세션 ("+code+")", type: "regular", samples:"", picks:0 };
-            if(actionType === 'eval') {
-                if(currentSession.type === 'ranking') buildRankingForm();
-                else { 
-                    document.getElementById('currentBeanInfo').innerText = currentSession.beanInfo; 
-                    showSection('formSection'); 
-                    loadSavedNameInput('regular');
-                }
-            } else {
-                document.getElementById('resultBeanInfo').innerText = currentSession.beanInfo;
-                document.getElementById('resultBeanInfo').style.background = currentSession.type === 'ranking' ? '#1a1a1a' : 'var(--sub-btn-bg)';
-                document.getElementById('resultBeanInfo').style.color = currentSession.type === 'ranking' ? '#ffd700' : '#f7f4ef';
-                showSection('dashboardSection'); loadDashboardData();
-                autoRefreshInterval = setInterval(loadDashboardData, 5000);
-            }
-        }
+/* ───────── 공용 ───────── */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = s => esc(String(s ?? "").trim()).replace(/\n/g, "<br>");
+const norm = c => String(c ?? "").trim().toUpperCase();
+const circle = c => /^#[0-9a-f]{3,8}$/i.test(c) ? `<span class="result-circle" style="background:${c}"></span>` : "";
 
-        function buildRankingForm() {
-            document.getElementById('rankingBeanInfo').innerText = currentSession.picks > 0 ? "🏆 " + currentSession.beanInfo : "☕ " + currentSession.beanInfo;
-            const container = document.getElementById('rankingPickContainer'); container.innerHTML = "";
-            let sampleList = String(currentSession.samples).split(',').map(s=>s.trim()).filter(Boolean);
-            
-            if (currentSession.picks == 0) {
-                sampleList.forEach((s, idx) => {
-                    container.innerHTML += `
-                        <div class="rank-box"><h4 style="color:#b86b35;">✔️ ${s}</h4>
-                            <div class="input-group" style="margin:0;"><textarea id="multiComment${idx}" rows="2" placeholder="이 컵에 대한 느낌을 적어주세요."></textarea></div>
-                        </div>`;
-                });
-            } else {
-                let pickLabels = ["🥇 1위", "🥈 2위", "🥉 3위", "4위", "5위"];
-                for(let i=1; i<=currentSession.picks; i++) {
-                    let options = `<option value="">샘플 선택</option>`;
-                    sampleList.forEach(s => options += `<option value="${s}">${s}</option>`);
-                    container.innerHTML += `
-                        <div class="rank-box"><h4>${pickLabels[i-1]} 픽</h4>
-                            <div class="input-group"><select id="rankPick${i}">${options}</select></div>
-                            <div class="input-group" style="margin:0;"><textarea id="rankReason${i}" rows="2" placeholder="선택 이유를 적어주세요"></textarea></div>
-                        </div>`;
-                }
-            }
-            showSection('rankingFormSection');
-            loadSavedNameInput('ranking');
-        }
+let session = null, responses = [], view = "cup", timer = null, lastSig = "";
+let customTags = [], historyData = [], adminList = [], adminTab = "regular";
+let adminPw = sessionStorage.getItem("nd_admin_pw") || "";
 
-        function startAction(type) {
-            const code = document.getElementById('mainCodeInput').value.trim().toUpperCase(); if(!code) return;
-            openSession(code, type);
-        }
+async function apiGet(params) {
+  const r = await fetch(API + "?" + new URLSearchParams(params));
+  if (!r.ok) throw new Error("서버 응답 오류 (" + r.status + ")");
+  return r.json();
+}
+// text/plain 으로 보내야 구글이 응답을 돌려줘서 저장 성공/실패를 확인할 수 있어요
+async function apiPost(body) {
+  const r = await fetch(API, { method: "POST", body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("서버 응답 오류 (" + r.status + ")");
+  return r.json();
+}
+function setLoading(on) { $("loading").classList.toggle("show", on); }
 
-        /* 로컬스토리지 기반 내 제출 기록 관리 및 수정 기능 */
-        function loadSavedNameInput(formType) {
-            const nameInput = document.getElementById(formType === 'ranking' ? 'rankingName' : 'cupperName');
-            const savedName = localStorage.getItem(`cupper_name_${currentSession.accessCode}`);
-            if(savedName && !nameInput.value) {
-                nameInput.value = savedName;
-                checkExistingSubmission(formType);
-            }
-        }
+function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+function showSection(id) {
+  if (id !== "dashboardSection") stopTimer();
+  document.querySelectorAll(".app-section").forEach(s => s.classList.toggle("active", s.id === id));
+  window.scrollTo(0, 0);
+}
+function goHome() { showSection("menuSection"); loadLiveSessions(); }
 
-        async function checkExistingSubmission(formType) {
-            const nameInput = document.getElementById(formType === 'ranking' ? 'rankingName' : 'cupperName');
-            const noticeEl = document.getElementById(formType === 'ranking' ? 'editNoticeRanking' : 'editNoticeRegular');
-            const name = nameInput.value.trim();
-            if(!name) { noticeEl.style.display = 'none'; return; }
+function typeBadge(s) {
+  if (s.type !== "ranking") return '<span class="badge-type regular">☕ 정규</span>';
+  return s.picks > 0 ? `<span class="badge-type">🏆 랭킹 Top${s.picks}</span>` : '<span class="badge-type comment">💬 컵별 코멘트</span>';
+}
 
-            localStorage.setItem(`cupper_name_${currentSession.accessCode}`, name);
-            try {
-                const res = await fetch(`${GOOGLE_SCRIPT_URL}?accessCode=${currentSession.accessCode}&type=${currentSession.type}`);
-                const data = await res.json();
-                const found = data.find(d => d.name === name);
-                if(found) {
-                    noticeEl.style.display = 'block';
-                } else {
-                    noticeEl.style.display = 'none';
-                }
-            } catch(e) {}
-        }
+/* ───────── 홈 ───────── */
+async function loadLiveSessions() {
+  const box = $("liveSessions");
+  try {
+    const list = await apiGet({ action: "sessions" });
+    if (!list.length) { box.innerHTML = '<p class="muted-center">열려있는 세션이 없습니다.</p>'; return; }
+    box.innerHTML = list.map(s => {
+      const closed = s.status === "마감", code = esc(s.accessCode);
+      return `<div class="live-card ${closed ? "closed" : ""} ${s.type === "ranking" ? "ranking-mode" : ""}">
+        <div class="live-card-top"><div class="bean-title">${esc(s.beanInfo)}</div><span class="bean-code">${code}</span></div>
+        <div class="badges">${typeBadge(s)}${closed ? '<span class="badge-closed">종료됨</span>' : '<span class="badge-live">진행 중</span>'}</div>
+        <div class="live-card-btns">
+          ${closed ? "" : `<button class="btn-eval" data-act="open" data-code="${code}" data-mode="eval">평가하기</button>`}
+          <button class="btn-result" data-act="open" data-code="${code}" data-mode="result">결과 보기</button>
+        </div></div>`;
+    }).join("");
+  } catch (e) {
+    box.innerHTML = '<p class="error-text">세션을 불러오지 못했어요. 새로고침해 주세요.</p>';
+  }
+}
 
-        async function loadMySubmission(formType) {
-            const nameInput = document.getElementById(formType === 'ranking' ? 'rankingName' : 'cupperName');
-            const name = nameInput.value.trim();
-            if(!name) { alert("이름을 먼저 입력해주세요."); return; }
+async function openSession(code, mode) {
+  code = norm(code);
+  if (!code) return;
+  setLoading(true);
+  try {
+    const res = await apiGet({ action: "session", code });
+    if (!res.ok) { alert(res.error || "세션을 찾을 수 없어요."); return; }
+    session = res.session; responses = res.responses || [];
+  } catch (e) {
+    alert("불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return;
+  } finally { setLoading(false); }
+  if (mode === "eval") session.type === "ranking" ? openRankingForm() : openRegularForm();
+  else openResults();
+}
 
-            try {
-                const res = await fetch(`${GOOGLE_SCRIPT_URL}?accessCode=${currentSession.accessCode}&type=${currentSession.type}`);
-                const data = await res.json();
-                const found = data.find(d => d.name === name);
-                if(!found) { alert("해당 이름으로 제출된 기록이 없습니다."); return; }
+async function refreshSession() {
+  try {
+    const res = await apiGet({ action: "session", code: session.accessCode });
+    if (res.ok) { session = res.session; responses = res.responses || []; }
+  } catch (e) { /* 다음 갱신 때 다시 */ }
+}
 
-                if(formType === 'regular') {
-                    document.getElementById('oneLiner').value = found.oneLiner || "";
-                    document.querySelectorAll('.color-chip').forEach(c => c.classList.remove('selected'));
-                    customTagsList = [];
-                    
-                    let tagsStr = found.tags || "";
-                    let cM = tagsStr.match(/\[색채:\s*(.*?)\]/);
-                    if(cM && cM[1]) {
-                        cM[1].split(',').forEach(hc => {
-                            let chip = document.querySelector(`.color-chip[data-bg="${hc.trim()}"]`);
-                            if(chip) chip.classList.add('selected');
-                        });
-                        tagsStr = tagsStr.replace(cM[0], '').trim();
-                    }
-                    
-                    document.querySelectorAll('.accordion-content .tag').forEach(t => t.classList.remove('selected'));
-                    if(tagsStr) {
-                        tagsStr.split(',').forEach(tName => {
-                            tName = tName.trim();
-                            let matchedTag = Array.from(document.querySelectorAll('.accordion-content .tag')).find(el => el.innerText === tName);
-                            if(matchedTag) matchedTag.classList.add('selected');
-                            else if(tName && !customTagsList.includes(tName)) customTagsList.push(tName);
-                        });
-                    }
-                    renderSelectedPool();
-                    alert("이전 제출 기록을 불러왔습니다! 수정 후 재제출할 수 있습니다.");
-                } else {
-                    document.getElementById('rankingOverall').value = found.overall || "";
-                    if(currentSession.picks == 0) {
-                        let sampleList = String(currentSession.samples).split(',').map(s=>s.trim()).filter(Boolean);
-                        sampleList.forEach((s, idx) => {
-                            let ta = document.getElementById(`multiComment${idx}`);
-                            if(ta) {
-                                let escapedS = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                                let regex = new RegExp(`\\[${escapedS}\\]\\s*([^\\n]+(?:\\n(?!\\[)[^\\n]+)*)`, 'g');
-                                let match = regex.exec(found.comments || "");
-                                ta.value = match ? match[1].trim() : "";
-                            }
-                        });
-                    } else {
-                        let ranks = [found.top1, found.top2, found.top3];
-                        let reasons = [found.reason1, found.reason2, found.reason3];
-                        for(let i=1; i<=currentSession.picks; i++) {
-                            let sel = document.getElementById(`rankPick${i}`);
-                            let rText = document.getElementById(`rankReason${i}`);
-                            if(sel) sel.value = ranks[i-1] || "";
-                            if(rText) rText.value = reasons[i-1] || "";
-                        }
-                    }
-                    alert("이전 투표 기록을 불러왔습니다! 수정 후 재제출할 수 있습니다.");
-                }
-            } catch(e) { alert("기록을 불러오는데 실패했습니다."); }
-        }
+/* ───────── 이름 / 내 기록 ───────── */
+const nameInput = form => $(form === "ranking" ? "rankingName" : "cupperName");
+const findMine = name => responses.find(r => r.name === name);
+const savedName = () => localStorage.getItem("cupper_name_" + session.accessCode) || "";
 
-        function tryOpenAdmin() { if(prompt("관리자 비밀번호:") === "4538") { document.getElementById('adminPanel').style.display='block'; loadAdminSessions(); } else alert("오류"); }
-        async function loadAdminSessions() {
-            const listEl = document.getElementById('adminSessionList'); listEl.innerHTML = "로딩중...";
-            try {
-                const res = await fetch(GOOGLE_SCRIPT_URL + "?action=admin_all_sessions"); const all = await res.json();
-                let html = "";
-                all.forEach(s => {
-                    const isLive = s.status === "진행중", isHid = s.display === "숨김", isRank = s.type === "ranking", typeTag = isRank ? "🏆" : "☕";
-                    const safeSamples = String(s.samples || "").replace(/'/g, "\\'");
-                    html += `<div style="background:#3c322c; padding:12px; border-radius:8px; margin-bottom:10px; font-size:0.9em;">
-                        <div style="margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
-                            <div><strong>[${s.accessCode}]</strong> ${typeTag} ${s.beanInfo}</div>
-                            <div style="color:${isLive?'#52b788':'#e76f51'}; font-weight:bold;">${s.status} ${isHid?'(숨김)':''}</div>
-                        </div>
-                        ${isRank ? `<div style="font-size:0.82em; color:#fbdcbb; margin-bottom:8px; background:#2b2420; padding:6px 8px; border-radius:6px;">☕ 등록된 샘플: <strong>${s.samples || '없음'}</strong></div>` : ''}
-                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
-                            <button class="admin-action-btn" onclick="updateSession(${s.rowIdx}, '${isLive?'마감':'진행중'}', null)">상태변경</button>
-                            <button class="admin-action-btn" onclick="updateSession(${s.rowIdx}, null, '${isHid?'표시':'숨김'}')">노출변경</button>
-                            ${isRank ? `<button class="admin-action-btn" style="background:#fbdcbb; color:#3c322c;" onclick="editSessionSamples(${s.rowIdx}, '${safeSamples}')">✏️ 샘플 수정/추가</button>` : ''}
-                            <button class="admin-action-btn" style="background:#555; color:#eee;" onclick="updateSession(${s.rowIdx}, '삭제', null)">삭제</button>
-                        </div>
-                    </div>`;
-                }); listEl.innerHTML = html || "세션 없음";
-            } catch(e) { listEl.innerHTML = "실패"; }
-        }
-        async function editSessionSamples(idx, currentSamples) {
-            const newSamples = prompt("샘플(커피) 목록을 수정하거나 쉼표(,)로 추가하세요:", currentSamples);
-            if (newSamples === null) return;
-            const url = `${GOOGLE_SCRIPT_URL}?action=admin_update_session&rowIdx=${idx}&samples=${encodeURIComponent(newSamples.trim())}`;
-            await fetch(url);
-            loadAdminSessions();
-            loadLiveSessions();
-            alert("샘플 목록이 업데이트되었습니다!");
-        }
-        async function addNewSession() {
-            const isRank = document.getElementById('tabRanking').classList.contains('active');
-            let bean = "", url = `${GOOGLE_SCRIPT_URL}?action=admin_update_session`;
-            if(isRank) {
-                bean = document.getElementById('newBeanRanking').value.trim();
-                url += `&bean=${encodeURIComponent(bean)}&type=ranking&samples=${encodeURIComponent(document.getElementById('rankSamples').value.trim())}&picks=${document.getElementById('rankPicks').value}`;
-            } else {
-                bean = document.getElementById('newBeanRegular').value.trim();
-                url += `&bean=${encodeURIComponent(bean)}&type=regular`;
-            }
-            if(!bean) return; await fetch(url); 
-            document.getElementById('newBeanRanking').value=""; document.getElementById('newBeanRegular').value=""; loadAdminSessions(); loadLiveSessions();
-        }
-        async function updateSession(idx, st, dp) { if(st==='삭제' && !confirm("삭제?")) return; let url = `${GOOGLE_SCRIPT_URL}?action=admin_update_session&rowIdx=${idx}`; if(st) url+=`&status=${st}`; if(dp) url+=`&display=${dp}`; await fetch(url); loadAdminSessions(); loadLiveSessions(); }
+function updateNotice(form) {
+  const name = nameInput(form).value.trim();
+  $(form === "ranking" ? "noticeRanking" : "noticeRegular").style.display = name && findMine(name) ? "block" : "none";
+}
+async function onNameBlur(form) {
+  const name = nameInput(form).value.trim();
+  if (!name || !session) return updateNotice(form);
+  localStorage.setItem("cupper_name_" + session.accessCode, name);
+  await refreshSession();
+  updateNotice(form);
+}
+async function loadMine(form) {
+  const name = nameInput(form).value.trim();
+  if (!name) { alert("이름을 먼저 입력해주세요."); return; }
+  setLoading(true); await refreshSession(); setLoading(false);
+  const mine = findMine(name);
+  if (!mine) { alert("이 이름으로 제출한 기록이 없어요."); return; }
+  if (form === "regular") fillRegularForm(mine); else fillRankingForm(mine);
+  alert("이전 기록을 불러왔어요! 고친 뒤 다시 제출하면 덮어써져요.");
+}
 
-        /* 공용 헬퍼 함수들 */
-        function toggleFallbackBox() { const b = document.getElementById('fallbackBox'); b.style.display = b.style.display === 'block' ? 'none' : 'block'; }
-        function showSection(id) { document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo(0, 0); }
-        function toggleAccordion(el) { el.parentElement.classList.toggle('open'); }
-        function toggleColor(el) { el.classList.toggle('selected'); }
-        function toggleSelectTag(el) { el.classList.toggle('selected'); renderSelectedPool(); }
-        function addCustomNote() { const val = document.getElementById('customNoteInput').value.trim(); if(val && !customTagsList.includes(val)) { customTagsList.push(val); renderSelectedPool(); } document.getElementById('customNoteInput').value = ""; }
-        function renderSelectedPool() { const p = document.getElementById('selectedPool'); const all = [...Array.from(document.querySelectorAll('.accordion-content .tag.selected')).map(e=>e.innerText), ...customTagsList]; if(!all.length) { p.innerHTML = '<div class="empty-pool-text">직접 입력해 주세요.</div>'; return; } p.innerHTML = ""; all.forEach(t => { const d = document.createElement('div'); d.className = 'pool-tag'; d.innerText = t; d.onclick = () => { const i = customTagsList.indexOf(t); if(i>-1) customTagsList.splice(i,1); else document.querySelectorAll('.accordion-content .tag.selected').forEach(x => { if(x.innerText === t) x.classList.remove('selected'); }); renderSelectedPool(); }; p.appendChild(d); }); }
+/* ───────── 정규 폼 ───────── */
+function buildStaticForm() {
+  $("colorGrid").innerHTML = COLORS.map(c => `<div class="color-chip" style="background:${c}" data-act="color" data-color="${c}"></div>`).join("");
+  $("tagAccordion").innerHTML = TAGS.map(cat => `
+    <div class="accordion-item"><div class="accordion-header" data-act="accordion">${cat.title}</div>
+      <div class="accordion-content">${cat.groups.map(([sub, tags]) =>
+        (sub ? `<div class="sub-category">${sub}</div>` : "") +
+        `<div class="tags ${sub ? "" : "no-sub"}">${tags.map(t => `<div class="tag" data-act="tag">${t}</div>`).join("")}</div>`).join("")}
+      </div></div>`).join("");
+}
+function resetRegularForm() {
+  document.querySelectorAll(".color-chip.selected, .tag.selected, .accordion-item.open").forEach(e => e.classList.remove("selected", "open"));
+  customTags = [];
+  $("oneLiner").value = ""; $("customNoteInput").value = "";
+  renderPool();
+}
+function openRegularForm() {
+  resetRegularForm();
+  $("formTitle").textContent = session.beanInfo;
+  $("cupperName").value = savedName();
+  showSection("formSection");
+  updateNotice("regular");
+}
+function fillRegularForm(mine) {
+  resetRegularForm();
+  const want = (mine.colors || []).map(c => c.toUpperCase());
+  document.querySelectorAll(".color-chip").forEach(ch => { if (want.includes(ch.dataset.color.toUpperCase())) ch.classList.add("selected"); });
+  const tagEls = [...document.querySelectorAll(".tag")];
+  (mine.tags || []).forEach(t => {
+    const el = tagEls.find(e => e.textContent === t);
+    if (el) el.classList.add("selected"); else if (!customTags.includes(t)) customTags.push(t);
+  });
+  $("oneLiner").value = mine.oneLiner || "";
+  renderPool();
+}
+const selectedTags = () => [...[...document.querySelectorAll(".tag.selected")].map(e => e.textContent), ...customTags];
+function renderPool() {
+  const all = selectedTags();
+  $("selectedPool").innerHTML = all.length
+    ? all.map(t => `<div class="pool-tag" data-act="pool-remove" data-tag="${esc(t)}">${esc(t)}</div>`).join("")
+    : '<div class="empty-pool-text">선택하거나 입력해주세요.</div>';
+}
+function removePoolTag(t) {
+  const i = customTags.indexOf(t);
+  if (i > -1) customTags.splice(i, 1);
+  else document.querySelectorAll(".tag.selected").forEach(e => { if (e.textContent === t) e.classList.remove("selected"); });
+  renderPool();
+}
+function addCustom() {
+  // 쉼표로 여러 개를 한 번에 넣으면 각각 태그로
+  $("customNoteInput").value.split(",").map(v => v.trim()).filter(Boolean)
+    .forEach(v => { if (!selectedTags().includes(v)) customTags.push(v); });
+  $("customNoteInput").value = "";
+  renderPool();
+}
+async function submitRegular() {
+  const name = $("cupperName").value.trim();
+  if (!name) { alert("이름을 입력해주세요."); $("cupperName").focus(); return; }
+  await doSubmit($("submitRegularBtn"), name, {
+    action: "submit", type: "regular", accessCode: session.accessCode, beanInfo: session.beanInfo, name,
+    oneLiner: $("oneLiner").value.trim(),
+    tags: selectedTags(),
+    colors: [...document.querySelectorAll(".color-chip.selected")].map(e => e.dataset.color)
+  });
+}
 
-        /* 제출 - 정규 폼 */
-        async function submitRegular() {
-            const name = document.getElementById('cupperName').value.trim(), one = document.getElementById('oneLiner').value.trim(); if(!name) return;
-            const cols = Array.from(document.querySelectorAll('.color-chip.selected')).map(c => c.getAttribute('data-bg')).join(',');
-            const tags = [...Array.from(document.querySelectorAll('.accordion-content .tag.selected')).map(e=>e.innerText), ...customTagsList].join(', ');
-            const btn = document.getElementById('submitBtn'); btn.innerText = "제출 중..."; btn.disabled = true;
-            try { await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ accessCode: currentSession.accessCode, type: 'regular', beanInfo: currentSession.beanInfo, name: name, oneLiner: one, tags: cols ? `[색채:${cols}] ${tags}` : tags }) }); setTimeout(() => { openSession(currentSession.accessCode, 'result'); btn.innerText="제출 및 수정하기"; btn.disabled=false; }, 1000); } catch(e) {}
-        }
+/* ───────── 랭킹 / 컵별 코멘트 폼 ───────── */
+function openRankingForm() {
+  $("rankTitle").textContent = (session.picks > 0 ? "🏆 " : "💬 ") + session.beanInfo;
+  $("rankingOverall").value = "";
+  const f = $("rankingFields"), samples = session.samples || [];
+  if (!samples.length) {
+    f.innerHTML = '<div class="rank-box muted-center">등록된 샘플이 없어요. 관리자 모드에서 샘플을 추가해 주세요.</div>';
+  } else if (session.picks > 0) {
+    const opts = '<option value="">샘플 선택</option>' + samples.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
+    let h = "";
+    for (let r = 1; r <= session.picks; r++) {
+      h += `<div class="rank-box"><h4>${MEDAL[r - 1]} ${r}위 픽</h4>
+        <div class="input-group"><select id="rankPick${r}">${opts}</select></div>
+        <div class="input-group" style="margin:0;"><textarea id="rankReason${r}" rows="2" placeholder="선택 이유를 적어주세요"></textarea></div></div>`;
+    }
+    f.innerHTML = h;
+  } else {
+    f.innerHTML = samples.map((s, i) => `<div class="rank-box"><h4><span class="cup-num">${i + 1}</span><span>${esc(s)}</span></h4>
+      <textarea id="cupComment${i}" rows="2" placeholder="이 컵에 대한 느낌을 적어주세요."></textarea></div>`).join("");
+  }
+  $("rankingName").value = savedName();
+  showSection("rankingFormSection");
+  updateNotice("ranking");
+}
+function fillRankingForm(mine) {
+  $("rankingOverall").value = mine.overall || "";
+  if (session.picks > 0) {
+    for (let r = 1; r <= session.picks; r++) {
+      const p = (mine.picks || [])[r - 1] || {};
+      if ($("rankPick" + r)) $("rankPick" + r).value = p.s || "";
+      if ($("rankReason" + r)) $("rankReason" + r).value = p.t || "";
+    }
+  } else {
+    const m = alignCups(session, [mine]).byResp[0];
+    (session.samples || []).forEach((s, i) => { const ta = $("cupComment" + i); if (ta) ta.value = m[i] || ""; });
+  }
+}
+async function submitRanking() {
+  const name = $("rankingName").value.trim();
+  if (!name) { alert("이름을 입력해주세요."); $("rankingName").focus(); return; }
+  const samples = session.samples || [];
+  if (!samples.length) { alert("등록된 샘플이 없어요."); return; }
+  const payload = { action: "submit", type: "ranking", accessCode: session.accessCode, beanInfo: session.beanInfo, name, overall: $("rankingOverall").value.trim() };
+  if (session.picks > 0) {
+    const used = [];
+    for (let r = 1; r <= session.picks; r++) {
+      const v = $("rankPick" + r).value;
+      if (!v) { alert("모든 순위를 선택해주세요."); return; }
+      if (used.includes(v)) { alert("순위별로 다른 샘플을 선택해주세요."); return; }
+      used.push(v);
+      payload["top" + r] = v;
+      payload["reason" + r] = $("rankReason" + r).value.trim();
+    }
+  } else {
+    payload.cups = samples.map((s, i) => ({ s, t: ($("cupComment" + i)?.value || "").trim() }));
+  }
+  await doSubmit($("submitRankingBtn"), name, payload);
+}
 
-        /* 제출 - 랭킹 폼 */
-        async function submitRanking() {
-            const name = document.getElementById('rankingName').value.trim(); if(!name) return;
-            let payload = { accessCode: currentSession.accessCode, type: 'ranking', beanInfo: currentSession.beanInfo, name: name, overall: document.getElementById('rankingOverall').value.trim() };
-            
-            if (currentSession.picks == 0) {
-                let sampleList = String(currentSession.samples).split(',').map(s=>s.trim()).filter(Boolean);
-                let commentsArr = [];
-                sampleList.forEach((s, idx) => {
-                    let val = document.getElementById(`multiComment${idx}`).value.trim();
-                    if(val) commentsArr.push(`[${s}] ${val}`);
-                });
-                payload.comments = commentsArr.join('\n');
-            } else {
-                let picksUsed = [];
-                for(let i=1; i<=currentSession.picks; i++) {
-                    let v = document.getElementById(`rankPick${i}`).value;
-                    if(!v) { alert("모든 순위를 선택해주세요."); return; }
-                    if(picksUsed.includes(v)) { alert("순위별로 다른 샘플을 선택해주세요."); return; }
-                    picksUsed.push(v); payload[`top${i}`] = v; payload[`reason${i}`] = document.getElementById(`rankReason${i}`).value.trim();
-                }
-            }
+async function doSubmit(btn, name, payload) {
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "제출 중...";
+  try {
+    const res = await apiPost(payload);
+    if (!res.ok) throw new Error(res.error || "저장하지 못했어요");
+    localStorage.setItem("cupper_name_" + session.accessCode, name);
+    btn.disabled = false; btn.textContent = label;
+    await openSession(session.accessCode, "result");
+  } catch (e) {
+    alert("제출에 실패했어요 😢\n" + e.message + "\n\n쓴 내용은 그대로 있으니 다시 눌러주세요.");
+    btn.disabled = false; btn.textContent = label;
+  }
+}
 
-            const btn = document.getElementById('submitRankBtn'); btn.innerText = "제출 중..."; btn.disabled = true;
-            try { await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }); setTimeout(() => { openSession(currentSession.accessCode, 'result'); btn.innerText="투표 수정 및 제출하기"; btn.disabled=false; }, 1000); } catch(e) {}
-        }
+/* ───────── 결과 화면 ───────── */
+function openResults() {
+  const isRank = session.type === "ranking";
+  $("resultTitle").textContent = (isRank ? (session.picks > 0 ? "🏆 " : "💬 ") : "☕ ") + session.beanInfo;
+  $("resultTitle").classList.toggle("dark", isRank && session.picks > 0);
+  view = "cup"; setViewButtons();
+  $("viewToggle").style.display = isRank ? "flex" : "none";
+  $("goEvalBtn").style.display = session.status === "진행중" ? "block" : "none";
+  lastSig = "";
+  showSection("dashboardSection");
+  renderResults();
+  stopTimer();
+  timer = setInterval(async () => {
+    if (document.hidden) return;
+    await refreshSession();
+    renderResults();
+  }, 5000);
+}
+function setViewButtons() {
+  $("vCup").classList.toggle("on", view === "cup");
+  $("vPerson").classList.toggle("on", view === "person");
+}
 
-        /* 대시보드 불러오기 */
-        async function loadDashboardData() {
-            const area = document.getElementById('resultContentArea');
-            try {
-                const res = await fetch(`${GOOGLE_SCRIPT_URL}?accessCode=${currentSession.accessCode}&type=${currentSession.type}`); const data = await res.json();
-                if(data.length === 0) { area.innerHTML = "<p style='text-align:center;'>제출된 데이터가 없습니다.</p>"; return; }
-                
-                if (currentSession.type === "ranking") {
-                    if (currentSession.picks == 0) {
-                        let detailsHtml = "<h3 style='margin-top:20px; border-bottom:2px solid #e5ded4; padding-bottom:8px;'>팀원별 코멘트</h3>";
-                        data.forEach(d => {
-                            let cHtml = fmtTxt(d.comments);
-                            let ovHtml = fmtTxt(d.overall);
-                            detailsHtml += `<div class="card" style="border-left:4px solid #c98860;"><h4 style="margin:0 0 10px 0;">👤 ${d.name}</h4><div style="font-size:0.9em; line-height:1.5;">${cHtml}</div>${d.overall ? `<div style="font-size:0.85em; margin-top:12px; padding-top:12px; border-top:1px dashed #e5ded4;"><strong>총평:</strong><br>${ovHtml}</div>` : ''}</div>`;
-                        });
-                        area.innerHTML = detailsHtml;
-                    } else {
-                        let sampleScores = {};
-                        let detailsHtml = "<h3 style='margin-top:20px; border-bottom:2px solid #e5ded4; padding-bottom:8px;'>개인별 상세 픽 & 총평</h3>";
-                        data.forEach(d => {
-                            let ranks = [ {r: 1, s: d.top1}, {r: 2, s: d.top2}, {r: 3, s: d.top3} ];
-                            let pLabel = ["🥇", "🥈", "🥉"];
-                            let pText = "";
-                            ranks.forEach((obj, idx) => {
-                                if(obj.s) {
-                                    let pts = Math.max(0, currentSession.picks - idx);
-                                    if(!sampleScores[obj.s]) sampleScores[obj.s] = { points: 0, count: 0 };
-                                    sampleScores[obj.s].points += pts;
-                                    sampleScores[obj.s].count += 1;
-                                    pText += `<div style="font-size:0.85em; margin-bottom:6px;"><strong>${pLabel[idx]} ${obj.r}위 (${obj.s}):</strong><br>${fmtTxt(d[`reason${obj.r}`]) || '-'}</div>`;
-                                }
-                            });
-                            let ovHtml = fmtTxt(d.overall);
-                            detailsHtml += `<div class="card" style="border-left:4px solid #c98860;"><h4 style="margin:0 0 10px 0;">👤 ${d.name}</h4>${pText}<div style="font-size:0.85em; margin-top:8px; padding-top:8px; border-top:1px dashed #e5ded4;"><strong>총평:</strong><br>${ovHtml || '-'}</div></div>`;
-                        });
-                        
-                        let sortedSamples = Object.keys(sampleScores).sort((a,b) => sampleScores[b].points - sampleScores[a].points);
-                        let sumHtml = `<h3 style="color:#b86b35;">📊 종합 랭킹 결과 (Top 3)</h3><div style="background:#fffcf5; border:1px solid #fbeedc; border-radius:10px; padding:15px; margin-bottom:20px;">`;
-                        
-                        if(sortedSamples.length === 0) {
-                            sumHtml += `데이터 없음`;
-                        } else {
-                            let medals = ["🥇 1위", "🥈 2위", "🥉 3위"];
-                            for(let i=0; i<Math.min(3, sortedSamples.length); i++) {
-                                let sName = sortedSamples[i];
-                                let sData = sampleScores[sName];
-                                sumHtml += `<div style="font-size: 1.05em; font-weight: bold; margin-bottom: 8px;">${medals[i]} : <span style="color:var(--primary-color);">${sName}</span> <span style="font-size:0.8em; font-weight:normal; color:#888; margin-left:4px;">(${sData.points}점 / 투표 ${sData.count}회)</span></div>`;
-                            }
-                        }
-                        sumHtml += `</div>`;
-                        area.innerHTML = sumHtml + detailsHtml;
-                    }
-                } else {
-                    let html = ""; let cFreq = {}; let tFreq = {};
-                    data.forEach(item => {
-                        let cH = "", tT = item.tags || '', cM = tT.match(/\[색채:\s*(.*?)\]/);
-                        if (cM && cM[1]) {
-                            cM[1].split(',').forEach(h => {
-                                let hc = h.trim();
-                                cH += `<div class="result-circle" style="background-color: ${hc};"></div>`;
-                                cFreq[hc] = (cFreq[hc] || 0) + 1;
-                            });
-                            tT = tT.replace(cM[0], '').trim();
-                        }
-                        if(tT) tT.split(',').forEach(t => { let tag = t.trim(); if(tag) tFreq[tag] = (tFreq[tag]||0)+1; });
-                        let olHtml = fmtTxt(item.oneLiner);
-                        html += `<div class="card"><h3>👤 ${item.name}</h3>${cH ? `<div>${cH}</div>` : ''}${tT ? `<p style="font-size:0.85em; margin:8px 0;"><strong>노트:</strong> ${tT}</p>` : ''}<p style="margin:0; font-size:0.9em; line-height:1.5;">${olHtml || '-'}</p></div>`;
-                    });
-                    let topC = Object.keys(cFreq).sort((a,b) => cFreq[b]-cFreq[a]).slice(0, 4); let topT = Object.keys(tFreq).sort((a,b) => tFreq[b]-tFreq[a]);
-                    let sum = "";
-                    if(topC.length || topT.length) {
-                        sum += `<div style="background:#fff5eb; padding:15px; border-radius:10px; margin-bottom:20px;">`;
-                        if(topC.length) { sum += `<strong>🎨 대표 색채:</strong> `; topC.forEach(c => sum+=`<div class="result-circle" style="background-color:${c};"></div>`); sum += `<br><br>`; }
-                        if(topT.length) { sum += `<strong>🏷️ 노트 집계:</strong> ` + topT.map(t=>`${t}(${tFreq[t]})`).join(', '); }
-                        sum += `</div>`;
-                    }
-                    area.innerHTML = sum + html;
-                }
-            } catch(e) { area.innerHTML = "오류"; }
-        }
+function renderResults() {
+  const sig = JSON.stringify([session, responses, view]);
+  if (sig === lastSig) return; // 바뀐 게 없으면 다시 그리지 않음 (읽던 위치 유지)
+  lastSig = sig;
 
-        async function openHistory() {
-            showSection('historySection'); const c = document.getElementById('historyListContainer'); c.innerHTML="불러오는 중...";
-            try {
-                const res = await fetch(GOOGLE_SCRIPT_URL + "?action=history"); const data = await res.json();
-                if(!data.length) { c.innerHTML="기록 없음"; return; }
-                let html = "";
-                data.forEach(i => {
-                    const d = new Date(i.lastDate), ds = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
-                    html += `<div class="history-item" onclick="sessionMap['${i.code}']={accessCode:'${i.code}', beanInfo:'${i.name}', type:'${i.type}'}; openSession('${i.code}', 'result')">
-                        <div class="history-date">${ds} · 참여 ${i.count}명</div>
-                        <div class="history-bean">${i.type==='ranking'?'🏆 ':'☕ '}${i.name}</div>
-                        <div style="font-size:0.75em; margin-top:5px; background:var(--tag-bg); display:inline-block; padding:2px 8px; border-radius:10px;">코드: ${i.code}</div></div>`;
-                }); c.innerHTML = html;
-            } catch(e) { c.innerHTML = "오류"; }
-        }
+  const isRank = session.type === "ranking";
+  let cupsCount = 0, html;
+  if (!isRank) html = regularResults();
+  else if (session.picks > 0) { const m = rankModel(); cupsCount = m.cups.length; html = view === "cup" ? rankingByCup(m) : rankingByPerson(); }
+  else { const m = alignCups(session, responses); cupsCount = m.cups.length; html = view === "cup" ? commentByCup(m) : commentByPerson(m); }
 
-        async function startCompare() {
-            const c1 = document.getElementById('compCode1').value.trim().toUpperCase(), c2 = document.getElementById('compCode2').value.trim().toUpperCase(); if(!c1||!c2) return;
-            document.getElementById('compBean1').innerText = "코드: " + c1; document.getElementById('compBean2').innerText = "코드: " + c2;
-            showSection('compareDashboardSection'); if(autoRefreshInterval) clearInterval(autoRefreshInterval);
-            
-            const fetchRes = async (code, tgt) => {
-                const el = document.getElementById(tgt);
-                try { const r = await fetch(`${GOOGLE_SCRIPT_URL}?accessCode=${code}&type=regular`); const d = await r.json();
-                    let h = ""; d.forEach(i => { 
-                        let olHtml = fmtTxt(i.oneLiner);
-                        h+= `<div style="background:#faf8f5; padding:10px; border-radius:8px; margin-bottom:10px;"><strong style="font-size:0.9em;">👤 ${i.name}</strong><div style="font-size:0.85em; margin-top:5px;">${i.tags||''}</div><div style="font-size:0.85em; line-height:1.5;">${olHtml||''}</div></div>` 
-                    });
-                    el.innerHTML = h || "데이터 없음"; } catch(e) { el.innerHTML="오류"; }
-            };
-            fetchRes(c1, 'compRes1'); fetchRes(c2, 'compRes2');
-        }
-    </script>
+  const live = session.status === "진행중";
+  $("resultMeta").innerHTML = (live ? '<span class="live-dot"></span>' : "") +
+    `참여 ${responses.length}명` + (isRank ? ` · 컵 ${cupsCount}개` : "") + (live ? " · 5초마다 자동 갱신" : " · 마감된 세션");
+  $("resultContent").innerHTML = responses.length ? html : '<p class="muted-center">아직 제출된 평가가 없어요.</p>';
+}
+
+function overallBlock() {
+  const list = responses.filter(r => (r.overall || "").trim());
+  if (!list.length) return "";
+  return '<h3 class="section-title">💬 총평</h3>' + list.map(r =>
+    `<div class="overall-card"><span class="who">${esc(r.name)}</span><div class="comment-text">${fmt(r.overall)}</div></div>`).join("");
+}
+
+// 사람마다 저장된 컵 코멘트를 현재 샘플 목록에 맞춰 정렬
+// 1) 이름이 같은 컵에 매칭 → 2) 이름이 바뀐 컵은 순서로 매칭 → 3) 그래도 없으면 '목록에 없는 컵'으로 뒤에 추가
+function alignCups(s, resps) {
+  const samples = s.samples || [];
+  const cups = [...samples];
+  const byResp = resps.map(r => {
+    const out = {}, pending = [];
+    (r.cups || []).forEach((e, j) => {
+      const name = String(e.s ?? "").trim() || "기타", t = String(e.t ?? "").trim();
+      if (!t) return;
+      const i = samples.indexOf(name);
+      if (i > -1 && out[i] === undefined) out[i] = t; else pending.push({ name, t, j });
+    });
+    pending.forEach(({ name, t, j }) => {
+      let i = -1;
+      if (r.indexed && j < samples.length && out[j] === undefined && !samples.includes(name)) i = j;
+      if (i === -1) { i = cups.indexOf(name); if (i === -1) { cups.push(name); i = cups.length - 1; } }
+      out[i] = out[i] === undefined ? t : out[i] + "\n" + t;
+    });
+    return out;
+  });
+  return { cups, byResp };
+}
+
+function cupNav(cups) {
+  return '<div class="cup-nav">' + cups.map((n, i) =>
+    `<a href="#cup${i}">${i + 1}. ${esc(n.length > 10 ? n.slice(0, 10) + "…" : n)}</a>`).join("") + "</div>";
+}
+
+function commentByCup({ cups, byResp }) {
+  const cards = cups.map((name, i) => {
+    const written = [], missing = [];
+    responses.forEach((r, k) => (byResp[k][i] ? written : missing).push(k));
+    const rows = written.map(k => `<div class="comment-row"><span class="who">${esc(responses[k].name)}</span><div class="comment-text">${fmt(byResp[k][i])}</div></div>`).join("")
+      + (missing.length ? `<div class="comment-row empty"><div class="comment-text">미작성: ${missing.map(k => esc(responses[k].name)).join(", ")}</div></div>` : "");
+    return `<div class="cup-card" id="cup${i}">
+      <div class="cup-head"><div class="cup-num">${i + 1}</div><div class="cup-name">${esc(name)}</div><div class="cup-count">${written.length}/${responses.length}명</div></div>
+      ${rows}</div>`;
+  }).join("");
+  return cupNav(cups) + cards + overallBlock();
+}
+
+function commentByPerson({ cups, byResp }) {
+  return responses.map((r, k) => `<div class="person-card"><h4>👤 ${esc(r.name)}</h4>` +
+    cups.map((n, i) => byResp[k][i] ? `<div class="p-item"><span class="p-label">${i + 1}. ${esc(n)}</span>${fmt(byResp[k][i])}</div>` : "").join("") +
+    ((r.overall || "").trim() ? `<div class="p-item overall"><span class="p-label">총평</span>${fmt(r.overall)}</div>` : "") +
+    "</div>").join("");
+}
+
+function rankModel() {
+  const cups = [...(session.samples || [])], sc = {};
+  const ensure = n => { if (!sc[n]) { sc[n] = { points: 0, votes: [] }; if (!cups.includes(n)) cups.push(n); } };
+  cups.forEach(ensure);
+  responses.forEach(r => (r.picks || []).forEach((p, idx) => {
+    if (!p.s || idx >= session.picks) return;
+    ensure(p.s);
+    sc[p.s].points += session.picks - idx;
+    sc[p.s].votes.push({ name: r.name, rank: idx + 1, reason: p.t });
+  }));
+  return { cups, sc };
+}
+
+function rankingByCup({ cups, sc }) {
+  const order = [...cups].sort((a, b) => sc[b].points - sc[a].points);
+  const voted = order.filter(n => sc[n].points > 0);
+  const summary = voted.length ? '<div class="rank-summary">' + voted.slice(0, 3).map((n, i) =>
+    `<div>${MEDAL[i]} ${esc(n)} <small>${sc[n].points}점 · ${sc[n].votes.length}표</small></div>`).join("") + "</div>" : "";
+  const cards = order.map((n, i) => {
+    const v = [...sc[n].votes].sort((a, b) => a.rank - b.rank);
+    const rows = v.length
+      ? v.map(x => `<div class="comment-row"><span class="who">${MEDAL[x.rank - 1] || x.rank + "위"} ${esc(x.name)}</span><div class="comment-text">${fmt(x.reason) || "-"}</div></div>`).join("")
+      : '<div class="comment-row empty"><div class="comment-text">아무도 고르지 않았어요</div></div>';
+    return `<div class="cup-card" id="cup${i}"><div class="cup-head"><div class="cup-num">${i + 1}</div><div class="cup-name">${esc(n)}</div><div class="cup-score">${sc[n].points}점</div></div>${rows}</div>`;
+  }).join("");
+  return cupNav(order) + summary + cards + overallBlock();
+}
+
+function rankingByPerson() {
+  return responses.map(r => {
+    let items = "";
+    (r.picks || []).forEach((p, idx) => {
+      if (p.s && idx < session.picks) items += `<div class="p-item"><span class="p-label">${MEDAL[idx]} ${idx + 1}위 · ${esc(p.s)}</span>${fmt(p.t) || "-"}</div>`;
+    });
+    return `<div class="person-card"><h4>👤 ${esc(r.name)}</h4>${items}` +
+      ((r.overall || "").trim() ? `<div class="p-item overall"><span class="p-label">총평</span>${fmt(r.overall)}</div>` : "") + "</div>";
+  }).join("");
+}
+
+function regularResults() {
+  const cF = {}, tF = {};
+  responses.forEach(r => {
+    (r.colors || []).forEach(c => cF[c] = (cF[c] || 0) + 1);
+    (r.tags || []).forEach(t => tF[t] = (tF[t] || 0) + 1);
+  });
+  const topC = Object.keys(cF).sort((a, b) => cF[b] - cF[a]).slice(0, 4);
+  const topT = Object.keys(tF).sort((a, b) => tF[b] - tF[a]);
+  let sum = "";
+  if (topC.length || topT.length) {
+    sum = '<div class="summary-box">' +
+      (topC.length ? `<div class="sum-label">🎨 대표 색채</div><div>${topC.map(circle).join("")}</div>` : "") +
+      (topT.length ? `<div class="sum-label">🏷️ 노트 집계</div><div class="tags">${topT.map(t => `<span class="tag static">${esc(t)}<b>${tF[t]}</b></span>`).join("")}</div>` : "") +
+      "</div>";
+  }
+  const cards = responses.map(r => `<div class="person-card"><h4>👤 ${esc(r.name)}</h4>` +
+    ((r.colors || []).length ? `<div style="margin-bottom:8px;">${r.colors.map(circle).join("")}</div>` : "") +
+    ((r.tags || []).length ? `<div class="p-item"><span class="p-label">노트</span>${esc(r.tags.join(", "))}</div>` : "") +
+    `<div class="comment-text">${fmt(r.oneLiner) || "-"}</div></div>`).join("");
+  return sum + cards;
+}
+
+/* ───────── 아카이브 ───────── */
+async function openHistory() {
+  showSection("historySection");
+  $("historySearch").value = "";
+  $("historyList").innerHTML = '<p class="muted-center">불러오는 중...</p>';
+  try { historyData = await apiGet({ action: "history" }); renderHistory(); }
+  catch (e) { $("historyList").innerHTML = '<p class="error-text">기록을 불러오지 못했어요.</p>'; }
+}
+function renderHistory() {
+  const q = $("historySearch").value.trim().toLowerCase();
+  const list = historyData.filter(i => !q || (i.title + " " + i.code).toLowerCase().includes(q));
+  if (!list.length) { $("historyList").innerHTML = '<p class="muted-center">기록이 없어요.</p>'; return; }
+  $("historyList").innerHTML = list.map(i => {
+    const d = new Date(i.lastDate);
+    const ds = isNaN(d) ? "" : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} · `;
+    const icon = i.type === "ranking" ? (i.picks === 0 ? "💬" : "🏆") : "☕";
+    return `<div class="history-item" data-act="open" data-code="${esc(i.code)}" data-mode="result">
+      <div class="history-date">${ds}참여 ${i.count}명</div>
+      <div class="history-bean">${icon} ${esc(i.title)}</div>
+      <span class="code-chip">코드: ${esc(i.code)}</span></div>`;
+  }).join("");
+}
+
+/* ───────── 관리자 ───────── */
+async function adminCall(op, extra = {}) {
+  const res = await apiPost({ action: "admin", op, pw: adminPw, ...extra });
+  if (!res.ok) throw new Error(res.error || "실패했어요");
+  return res;
+}
+async function openAdmin() {
+  if (!adminPw) {
+    const pw = prompt("관리자 비밀번호:");
+    if (!pw) return;
+    adminPw = pw;
+  }
+  setLoading(true);
+  try {
+    await adminCall("login");
+    sessionStorage.setItem("nd_admin_pw", adminPw);
+    $("adminPanel").style.display = "block";
+    await loadAdminSessions();
+  } catch (e) {
+    adminPw = ""; sessionStorage.removeItem("nd_admin_pw");
+    alert(e.message);
+  } finally { setLoading(false); }
+}
+async function loadAdminSessions() {
+  const box = $("adminSessionList");
+  box.innerHTML = '<div style="font-size:0.85em; color:#aaa;">불러오는 중...</div>';
+  try {
+    adminList = (await adminCall("list")).sessions;
+    box.innerHTML = adminList.map(s => {
+      const live = s.status === "진행중", hid = s.display === "숨김", rank = s.type === "ranking", code = esc(s.accessCode);
+      return `<div class="admin-item">
+        <div class="admin-item-top"><div><strong>[${code}]</strong> ${rank ? (s.picks > 0 ? "🏆" : "💬") : "☕"} ${esc(s.beanInfo)}</div>
+          <div style="color:${live ? "#52b788" : "#e76f51"}; font-weight:bold; white-space:nowrap;">${esc(s.status)}${hid ? " (숨김)" : ""}</div></div>
+        ${rank ? `<div class="admin-samples">☕ 샘플: <strong>${esc((s.samples || []).join(", ") || "없음")}</strong></div>` : ""}
+        <div class="admin-btns">
+          <button class="admin-action-btn" data-act="admin-update" data-code="${code}" data-field="status" data-val="${live ? "마감" : "진행중"}">${live ? "마감하기" : "다시 열기"}</button>
+          <button class="admin-action-btn" data-act="admin-update" data-code="${code}" data-field="display" data-val="${hid ? "표시" : "숨김"}">${hid ? "홈에 표시" : "홈에서 숨김"}</button>
+          ${rank ? `<button class="admin-action-btn" style="background:#fbdcbb;" data-act="admin-samples" data-code="${code}">✏️ 샘플 수정/추가</button>` : ""}
+          <button class="admin-action-btn warn" data-act="admin-delete" data-code="${code}">삭제</button>
+        </div></div>`;
+    }).join("") || '<div style="font-size:0.85em; color:#aaa;">세션 없음</div>';
+  } catch (e) { box.innerHTML = `<div style="color:#e76f51;">${esc(e.message)}</div>`; }
+}
+async function adminAction(fn, doneMsg) {
+  setLoading(true);
+  try { const res = await fn(); await loadAdminSessions(); loadLiveSessions(); if (doneMsg) alert(doneMsg(res)); }
+  catch (e) { alert(e.message); }
+  finally { setLoading(false); }
+}
+function adminCreate() {
+  const rank = adminTab === "ranking";
+  const title = $(rank ? "newBeanRanking" : "newBeanRegular").value.trim();
+  if (!title) { alert(rank ? "세션명을 입력해주세요." : "원두 정보를 입력해주세요."); return; }
+  const extra = { title, type: rank ? "ranking" : "regular" };
+  if (rank) {
+    extra.samples = $("rankSamples").value;
+    extra.picks = Number($("rankPicks").value);
+    if (!extra.samples.trim()) { alert("샘플 목록을 입력해주세요."); return; }
+  }
+  adminAction(async () => {
+    const res = await adminCall("create", extra);
+    $("newBeanRegular").value = ""; $("newBeanRanking").value = ""; $("rankSamples").value = "";
+    return res;
+  }, res => `세션이 열렸어요! 입장 코드: ${res.code}`);
+}
+function setAdminTab(tab) {
+  adminTab = tab;
+  $("tabRegular").classList.toggle("active", tab === "regular");
+  $("tabRanking").classList.toggle("active", tab === "ranking");
+  $("adminRegularSetup").style.display = tab === "regular" ? "block" : "none";
+  $("adminRankingSetup").style.display = tab === "ranking" ? "block" : "none";
+}
+
+/* ───────── 클릭 처리 ───────── */
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const d = el.dataset;
+  switch (d.act) {
+    case "open": openSession(d.code, d.mode); break;
+    case "code-open": openSession($("codeInput").value, d.mode); break;
+    case "toggle-fallback": $("fallbackBox").style.display = $("fallbackBox").style.display === "block" ? "none" : "block"; break;
+    case "home": goHome(); break;
+    case "history": openHistory(); break;
+    case "color": el.classList.toggle("selected"); break;
+    case "tag": el.classList.toggle("selected"); renderPool(); break;
+    case "accordion": el.parentElement.classList.toggle("open"); break;
+    case "pool-remove": removePoolTag(d.tag); break;
+    case "add-custom": addCustom(); break;
+    case "load-mine": loadMine(d.form); break;
+    case "submit-regular": submitRegular(); break;
+    case "submit-ranking": submitRanking(); break;
+    case "view": view = d.view; setViewButtons(); renderResults(); break;
+    case "go-eval": openSession(session.accessCode, "eval"); break;
+    case "admin-open": openAdmin(); break;
+    case "admin-close": $("adminPanel").style.display = "none"; break;
+    case "admin-tab": setAdminTab(d.tab); break;
+    case "admin-create": adminCreate(); break;
+    case "admin-update": adminAction(() => adminCall("update", { code: d.code, [d.field]: d.val })); break;
+    case "admin-samples": {
+      const s = adminList.find(x => x.accessCode === d.code);
+      const v = prompt("샘플 목록을 고치거나 쉼표(,)로 추가하세요.\n이름을 바꿔도 이미 쓴 코멘트는 유지돼요.", (s?.samples || []).join(", "));
+      if (v !== null) adminAction(() => adminCall("update", { code: d.code, samples: v }), () => "샘플 목록을 바꿨어요!");
+      break;
+    }
+    case "admin-delete": {
+      const s = adminList.find(x => x.accessCode === d.code);
+      if (confirm(`[${d.code}] ${s ? s.beanInfo : ""}\n이 세션을 삭제할까요?\n(제출된 기록은 시트와 아카이브에 남아요)`))
+        adminAction(() => adminCall("delete", { code: d.code }));
+      break;
+    }
+  }
+});
+
+$("brand").addEventListener("click", goHome);
+$("cupperName").addEventListener("blur", () => onNameBlur("regular"));
+$("rankingName").addEventListener("blur", () => onNameBlur("ranking"));
+$("customNoteInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); addCustom(); } });
+$("codeInput").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) openSession($("codeInput").value, "eval"); });
+$("historySearch").addEventListener("input", renderHistory);
+
+buildStaticForm();
+renderPool();
+loadLiveSessions();
+</script>
 </body>
 </html>
