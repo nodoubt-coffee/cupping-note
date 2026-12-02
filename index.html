@@ -101,15 +101,26 @@
   .pool-tag { background: var(--accent-color); color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 0.88em; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
   .pool-tag::after { content: '×'; font-weight: normal; opacity: 0.8; }
   .custom-add-row { display: flex; gap: 8px; margin-bottom: 25px; }
-  .custom-add-row input { flex: 1; padding: 10px 14px; border: 1px solid var(--border-color); background: #faf8f5; border-radius: 8px; font-size: 1em; outline: none; }
-  .custom-add-row button { background: var(--sub-btn-bg); color: #fff; border: none; border-radius: 8px; padding: 0 16px; font-weight: bold; cursor: pointer; }
-  .accordion-item { border: 1px solid var(--border-color); border-radius: 10px; margin-bottom: 10px; overflow: hidden; background: #faf8f5; }
-  .accordion-header { padding: 16px; font-weight: bold; font-size: 0.95em; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
-  .accordion-header::after { content: '▼'; font-size: 0.8em; color: #a9a096; transition: transform 0.3s; }
-  .accordion-item.open .accordion-header::after { transform: rotate(180deg); }
-  .accordion-content { display: none; padding: 5px 15px 15px; border-top: 1px dashed var(--border-color); background: #fff; }
-  .accordion-item.open .accordion-content { display: block; }
-  .sub-category { font-size: 0.82em; color: var(--accent-color); margin: 15px 0 8px; font-weight: bold; border-bottom: 1px dashed #f0e9df; padding-bottom: 4px; }
+  .custom-add-row input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--border-color); background: #faf8f5; border-radius: 8px; font-size: 1em; outline: none; }
+  .custom-add-row button { flex: none; white-space: nowrap; background: var(--sub-btn-bg); color: #fff; border: none; border-radius: 8px; padding: 0 16px; font-weight: bold; cursor: pointer; }
+  /* 향미 노트: 갈래 → 소분류 → 노트 */
+  .note-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .note-cat { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px 8px; border: 1px solid var(--border-color); border-radius: 12px; background: #faf8f5; font: inherit; font-size: 0.8em; font-weight: bold; line-height: 1.2; text-align: center; min-height: 72px; color: var(--primary-color); cursor: pointer; }
+  .note-cat .em { font-size: 1.7em; }
+  .note-cat .nm { white-space: pre-line; word-break: keep-all; }
+  .note-cat.on { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+  .note-cnt { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--accent-color); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+  .note-step { margin-top: 14px; }
+  .note-path { font-size: 0.82em; color: #8c7f75; margin: 0 0 8px; }
+  .note-path b { color: var(--primary-color); }
+  .note-subs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .note-sub { position: relative; border: 1px solid var(--border-color); background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 0.88em; font-weight: 600; color: var(--primary-color); cursor: pointer; }
+  .note-sub.on { border-color: var(--accent-color); color: var(--accent-color); background: #fbeedc; }
+  .note-sub .note-cnt { top: -7px; right: -6px; }
+  .note-list { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color); }
+  .note-hint { font-size: 0.82em; color: #a9a096; margin: 12px 0 0; }
+  .note-list .tag { border: 0; font: inherit; font-size: 0.88em; padding: 8px 14px; color: var(--primary-color); }
+  .note-list .tag.selected { color: #fff; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
   .tags.no-sub { margin-top: 12px; }
   .tag { padding: 7px 13px; background: var(--tag-bg); border-radius: 18px; font-size: 0.85em; cursor: pointer; user-select: none; }
@@ -265,8 +276,9 @@
   <div class="color-grid" id="colorGrid"></div>
   <h3 class="form-h">🏷️ 2. 향미 노트</h3>
   <div class="selected-pool-container" id="selectedPool"></div>
-  <div class="custom-add-row"><input type="text" id="customNoteInput" placeholder="직접 입력 ➔"><button data-act="add-custom">추가</button></div>
-  <div id="tagAccordion"></div>
+  <div class="custom-add-row"><input type="text" id="customNoteInput" placeholder="직접 입력"><button data-act="add-custom">추가</button></div>
+  <div class="note-cats" id="noteCats" role="group" aria-label="향미 갈래"></div>
+  <div class="note-step" id="noteStep"></div>
   <div class="input-group" style="margin-top:25px;"><label>한줄평 / 종합 의견</label><textarea id="oneLiner" rows="3" placeholder="예: 첫 모금에 화사한 플로럴이 퍼집니다."></textarea></div>
   <button class="submit-btn" id="submitRegularBtn" data-act="submit-regular">제출 및 수정하기</button>
   <button class="submit-btn outline" data-act="home">취소</button>
@@ -318,28 +330,28 @@ const COLORS = ["#FFD1DC","#FFA6B5","#FF4D6D","#D00000","#7B111F","#4A0E17",
                 "#E2F0CB","#B1C15F","#8CB369","#40916C","#2A9D8F","#1B4332",
                 "#A2D2FF","#CDB4DB","#7209B7","#DDB892","#C98860","#5C4033"];
 
+// 향미 노트: 갈래 → 소분류 → 노트 (2026-12 정리: 곡물 빼고 허브·라이트 로스팅 노트 추가)
 const TAGS = [
-  { title: "🍓 1. 과일 (Fruity)", groups: [
-    ["감귤류", ["레몬","라임","자몽","오렌지","귤","청귤"]],
-    ["사과/배", ["청사과","적사과","배"]],
+  { em: "🍓", name: "과일", groups: [
+    ["감귤류", ["레몬","라임","자몽","오렌지","귤","청귤","유자","한라봉","깔라만시","금귤"]],
+    ["사과/배 외", ["청사과","적사과","배","석류","무화과"]],
     ["멜론", ["참외","수박","멜론"]],
-    ["포도/와인", ["청포도","적포도","캠벨포도","백포도주"]],
-    ["열대과일", ["리치","패션후르츠","파인애플","망고","파파야","키위","바나나"]],
-    ["핵과류", ["백도","황도","천도복숭아","살구","자두","체리"]],
-    ["베리류", ["크랜베리","라즈베리","딸기","블루베리","블루베리 잼","블랙베리","블랙커런트"]],
-    ["건과일", ["건포도","대추야자","건자두(푸룬)","말린 무화과"]] ] },
-  { title: "🌸 2. 꽃 / 차 (Floral & Tea)", groups: [
-    ["꽃 (Floral)", ["아카시아","자스민","장미","히비스커스","라벤더","오렌지 블라썸","캐모마일","목련"]],
-    ["차 (Tea)", ["베르가못","레몬버베나","녹차","홍차","얼그레이","우롱차"]] ] },
-  { title: "🍫 3. 단맛 (Sweet)", groups: [
-    ["", ["바닐라","꿀","버터","카라멜","메이플 시럽","브라운 슈가","마시멜로","솜사탕"]] ] },
-  { title: "🥜 4. 견과 / 초콜릿", groups: [
+    ["포도/와인", ["청포도","적포도","캠벨포도","샤인머스캣","거봉","백포도주","레드와인"]],
+    ["열대과일", ["리치","패션후르츠","파인애플","망고","파파야","키위","바나나","구아바","망고스틴"]],
+    ["핵과류", ["복숭아","백도","황도","천도복숭아","살구","자두","체리"]],
+    ["베리류", ["크랜베리","라즈베리","딸기","블루베리","블루베리 잼","블랙베리","블랙커런트","레드커런트","오디"]],
+    ["건과일", ["건포도","말린 무화과"]] ] },
+  { em: "🌸", name: "꽃 · 차", groups: [
+    ["꽃", ["아카시아","자스민","장미","히비스커스","라벤더","오렌지 블라썸","캐모마일","목련","엘더플라워","금목서","바이올렛","벚꽃"]],
+    ["차", ["베르가못","녹차","홍차","얼그레이","우롱차","루이보스"]] ] },
+  { em: "🍯", name: "단맛", groups: [
+    ["", ["바닐라","꿀","버터","카라멜","메이플 시럽","브라운 슈가","흑당","조청","사탕수수","마시멜로","솜사탕"]] ] },
+  { em: "🍫", name: "견과 · 초콜릿", groups: [
     ["견과류", ["땅콩","호두","피칸","아몬드","헤이즐넛"]],
     ["초콜릿", ["밀크 초콜릿","다크 초콜릿","카카오 닙스"]] ] },
-  { title: "🌾 5. 곡물 / 향신료 / 발효", groups: [
-    ["곡물", ["그래놀라","토스트","오트밀"]],
-    ["향신료/허브", ["계피","넛맥","세이지","딜","애플민트","바질","유칼립투스"]],
-    ["발효", ["와이니(Winey)","럼/위스키","요거트","콤부차","펑키(Funky)"]] ] }
+  { em: "🌿", name: "허브 · 발효", groups: [
+    ["허브", ["애플민트","페퍼민트","바질","레몬그라스","타임","로즈마리","유칼립투스"]],
+    ["발효", ["와이니(Winey)","럼/위스키","샴페인","사이다(애플)","요거트","콤부차","펑키(Funky)"]] ] }
 ];
 
 const MEDAL = ["🥇", "🥈", "🥉"];
@@ -352,7 +364,7 @@ const norm = c => String(c ?? "").trim().toUpperCase();
 const circle = c => /^#[0-9a-f]{3,8}$/i.test(c) ? `<span class="result-circle" style="background:${c}"></span>` : "";
 
 let session = null, responses = [], view = "cup", timer = null, lastSig = "";
-let customTags = [], historyData = [], adminList = [], adminTab = "regular";
+let historyData = [], adminList = [], adminTab = "regular";
 let adminPw = sessionStorage.getItem("nd_admin_pw") || "";
 
 async function apiGet(params) {
@@ -451,20 +463,37 @@ async function loadMine(form) {
 }
 
 /* ───────── 정규 폼 ───────── */
+let pickedTags = [], noteCat = null, noteGrp = null;
 function buildStaticForm() {
   $("colorGrid").innerHTML = COLORS.map(c => `<div class="color-chip" style="background:${c}" data-act="color" data-color="${c}"></div>`).join("");
-  $("tagAccordion").innerHTML = TAGS.map(cat => `
-    <div class="accordion-item"><div class="accordion-header" data-act="accordion">${cat.title}</div>
-      <div class="accordion-content">${cat.groups.map(([sub, tags]) =>
-        (sub ? `<div class="sub-category">${sub}</div>` : "") +
-        `<div class="tags ${sub ? "" : "no-sub"}">${tags.map(t => `<div class="tag" data-act="tag">${t}</div>`).join("")}</div>`).join("")}
-      </div></div>`).join("");
+  drawNotes();
+}
+// 갈래·소분류 버튼에는 그 안에서 고른 노트 개수가 떠요
+function drawNotes() {
+  const cnt = list => list.filter(t => pickedTags.includes(t)).length;
+  const badge = n => n ? `<span class="note-cnt">${n}</span>` : "";
+  $("noteCats").innerHTML = TAGS.map((c, i) => `<button type="button" class="note-cat${noteCat === i ? " on" : ""}" data-act="note-cat" data-i="${i}">` +
+    `<span class="em">${c.em}</span><span class="nm">${esc(c.name.replace(" · ", "\n"))}</span>${badge(cnt(c.groups.flatMap(g => g[1])))}</button>`).join("");
+  if (noteCat === null) { $("noteStep").innerHTML = '<p class="note-hint">갈래를 눌러 노트를 골라주세요.</p>'; return; }
+  const c = TAGS[noteCat], single = c.groups.length === 1, g = single ? 0 : noteGrp;
+  let h = `<div class="note-path"><b>${c.em} ${esc(c.name)}</b>${g !== null && !single ? " › <b>" + esc(c.groups[g][0]) + "</b>" : ""}</div>`;
+  if (!single) h += '<div class="note-subs">' + c.groups.map((x, i) =>
+    `<button type="button" class="note-sub${g === i ? " on" : ""}" data-act="note-grp" data-i="${i}">${esc(x[0])}${badge(cnt(x[1]))}</button>`).join("") + "</div>";
+  h += g === null ? '<p class="note-hint">소분류를 고르면 노트가 나와요.</p>'
+    : '<div class="tags note-list">' + c.groups[g][1].map(t =>
+      `<button type="button" class="tag${pickedTags.includes(t) ? " selected" : ""}" data-act="tag" data-tag="${esc(t)}">${esc(t)}</button>`).join("") + "</div>";
+  $("noteStep").innerHTML = h;
+}
+function toggleTag(t) {
+  const i = pickedTags.indexOf(t);
+  if (i > -1) pickedTags.splice(i, 1); else pickedTags.push(t);
+  drawNotes(); renderPool();
 }
 function resetRegularForm() {
-  document.querySelectorAll(".color-chip.selected, .tag.selected, .accordion-item.open").forEach(e => e.classList.remove("selected", "open"));
-  customTags = [];
+  document.querySelectorAll(".color-chip.selected").forEach(e => e.classList.remove("selected"));
+  pickedTags = []; noteCat = null; noteGrp = null;
   $("oneLiner").value = ""; $("customNoteInput").value = "";
-  renderPool();
+  drawNotes(); renderPool();
 }
 function openRegularForm() {
   resetRegularForm();
@@ -477,15 +506,11 @@ function fillRegularForm(mine) {
   resetRegularForm();
   const want = (mine.colors || []).map(c => c.toUpperCase());
   document.querySelectorAll(".color-chip").forEach(ch => { if (want.includes(ch.dataset.color.toUpperCase())) ch.classList.add("selected"); });
-  const tagEls = [...document.querySelectorAll(".tag")];
-  (mine.tags || []).forEach(t => {
-    const el = tagEls.find(e => e.textContent === t);
-    if (el) el.classList.add("selected"); else if (!customTags.includes(t)) customTags.push(t);
-  });
+  (mine.tags || []).forEach(t => { if (!pickedTags.includes(t)) pickedTags.push(t); });
   $("oneLiner").value = mine.oneLiner || "";
-  renderPool();
+  drawNotes(); renderPool();
 }
-const selectedTags = () => [...[...document.querySelectorAll(".tag.selected")].map(e => e.textContent), ...customTags];
+const selectedTags = () => pickedTags.slice();
 function renderPool() {
   const all = selectedTags();
   $("selectedPool").innerHTML = all.length
@@ -493,17 +518,16 @@ function renderPool() {
     : '<div class="empty-pool-text">선택하거나 입력해주세요.</div>';
 }
 function removePoolTag(t) {
-  const i = customTags.indexOf(t);
-  if (i > -1) customTags.splice(i, 1);
-  else document.querySelectorAll(".tag.selected").forEach(e => { if (e.textContent === t) e.classList.remove("selected"); });
-  renderPool();
+  const i = pickedTags.indexOf(t);
+  if (i > -1) pickedTags.splice(i, 1);
+  drawNotes(); renderPool();
 }
 function addCustom() {
   // 쉼표로 여러 개를 한 번에 넣으면 각각 태그로
   $("customNoteInput").value.split(",").map(v => v.trim()).filter(Boolean)
-    .forEach(v => { if (!selectedTags().includes(v)) customTags.push(v); });
+    .forEach(v => { if (!pickedTags.includes(v)) pickedTags.push(v); });
   $("customNoteInput").value = "";
-  renderPool();
+  drawNotes(); renderPool();
 }
 async function submitRegular() {
   const name = $("cupperName").value.trim();
@@ -852,8 +876,9 @@ document.addEventListener("click", e => {
     case "home": goHome(); break;
     case "history": openHistory(); break;
     case "color": el.classList.toggle("selected"); break;
-    case "tag": el.classList.toggle("selected"); renderPool(); break;
-    case "accordion": el.parentElement.classList.toggle("open"); break;
+    case "tag": toggleTag(d.tag); break;
+    case "note-cat": { const i = +d.i; noteCat = noteCat === i ? null : i; noteGrp = null; drawNotes(); break; }
+    case "note-grp": { const i = +d.i; noteGrp = noteGrp === i ? null : i; drawNotes(); break; }
     case "pool-remove": removePoolTag(d.tag); break;
     case "add-custom": addCustom(); break;
     case "load-mine": loadMine(d.form); break;
