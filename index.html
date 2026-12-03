@@ -76,6 +76,16 @@
   .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .badges span { font-size: 0.75em; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
   .badge-live { background: #e2f0cb; color: #2d6a4f; }
+  /* 예정: 진행(초록·분홍)과 다른 파랑 */
+  .live-card.planned { background: #f3f5ff; border-color: #c5cdf7; }
+  .badge-planned { background: #4c6ef5; color: #fff; }
+  .planned-note { font-size: 0.85em; color: #6b7bbf; }
+  .plan-box { background: #3c322c; border-radius: 10px; padding: 14px; margin-bottom: 18px; }
+  .plan-box .row { display: flex; gap: 8px; }
+  .plan-box input { flex: 1; min-width: 0; }
+  .plan-box button { flex: none; white-space: nowrap; background: #4c6ef5; color: #fff; border: 0; border-radius: 8px; padding: 0 14px; font-weight: bold; cursor: pointer; }
+  .opening { background: #4c6ef5; color: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 0.9em; display: none; }
+  .opening button { background: transparent; border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 6px; padding: 3px 8px; margin-left: 6px; cursor: pointer; }
   .badge-closed { background: #eee; color: #777; }
   .badge-type { background: #1a1a1a; color: #ffd700; }
   .badge-type.regular { background: #52b788; color: #fff; }
@@ -233,7 +243,13 @@
   <div style="text-align:center; margin-top:40px;"><button class="link-btn" style="color:#b5a99f;" data-act="admin-open">🔒 관리자 모드</button></div>
 
   <div class="admin-panel" id="adminPanel">
-    <h3>🛠️ 새 커핑 오픈하기</h3>
+    <h3>📅 예정 커핑 올려두기</h3>
+    <div class="plan-box">
+      <div class="row"><input type="text" id="planTitle" placeholder="예: 페루 내셔널위너 커핑"><button data-act="admin-plan">예정으로 올리기</button></div>
+      <div style="font-size:0.8em; color:#b5a99f; margin-top:8px;">제목만 먼저 보여요. 종류·샘플은 당일 '지금 오픈하기'에서 정해요.</div>
+    </div>
+    <h3 id="createTitle">🛠️ 새 커핑 오픈하기</h3>
+    <div class="opening" id="openingBar"></div>
     <div class="admin-tab">
       <button id="tabRegular" class="active" data-act="admin-tab" data-tab="regular">☕ 정규 (1컵)</button>
       <button id="tabRanking" data-act="admin-tab" data-tab="ranking">🏆 다중 컵 랭킹/코멘트</button>
@@ -253,7 +269,7 @@
         </select>
       </div>
     </div>
-    <button class="submit-btn" data-act="admin-create">오픈하기 (랜덤 코드 자동발급)</button>
+    <button class="submit-btn" id="createBtn" data-act="admin-create">오픈하기 (랜덤 코드 자동발급)</button>
     <hr style="border:0; border-top:1px solid #444; margin:20px 0;">
     <h4 style="margin:0 0 10px; font-size:0.95em; color:#fbdcbb;">📌 세션 관리</h4>
     <div id="adminSessionList"></div>
@@ -399,7 +415,13 @@ async function loadLiveSessions() {
   try {
     const list = await apiGet({ action: "sessions" });
     if (!list.length) { box.innerHTML = '<p class="muted-center">열려있는 세션이 없습니다.</p>'; return; }
+    const rank = { "진행중": 0, "예정": 1, "마감": 2 };
+    list.sort((a, b) => (rank[a.status] ?? 3) - (rank[b.status] ?? 3));
     box.innerHTML = list.map(s => {
+      if (s.status === "예정") return `<div class="live-card planned">
+        <div class="live-card-top"><div class="bean-title">${esc(s.beanInfo)}</div></div>
+        <div class="badges"><span class="badge-planned">예정</span></div>
+        <div class="planned-note">당일에 열려요. 열리면 여기서 바로 평가할 수 있어요.</div></div>`;
       const closed = s.status === "마감", code = esc(s.accessCode);
       return `<div class="live-card ${closed ? "closed" : ""} ${s.type === "ranking" ? "ranking-mode" : ""}">
         <div class="live-card-top"><div class="bean-title">${esc(s.beanInfo)}</div></div>
@@ -425,6 +447,7 @@ async function openSession(code, mode) {
   } catch (e) {
     alert("불러오지 못했어요. 인터넷 연결을 확인해 주세요."); return;
   } finally { setLoading(false); }
+  if (session.status === "예정") { alert("아직 열리지 않은 커핑이에요. 당일에 열려요."); return; }
   if (mode === "eval") session.type === "ranking" ? openRankingForm() : openRegularForm();
   else openResults();
 }
@@ -822,6 +845,12 @@ async function loadAdminSessions() {
   try {
     adminList = (await adminCall("list")).sessions;
     box.innerHTML = adminList.map(s => {
+      if (s.status === "예정") { const pc = esc(s.accessCode); return `<div class="admin-item" style="border-left:4px solid #4c6ef5;">
+        <div class="admin-item-top"><div><strong>[${pc}]</strong> 📅 ${esc(s.beanInfo)}</div><div style="color:#8ea2ff; font-weight:bold;">예정</div></div>
+        <div class="admin-btns">
+          <button class="admin-action-btn" style="background:#4c6ef5; color:#fff;" data-act="admin-open-plan" data-code="${pc}">▶ 지금 오픈하기</button>
+          <button class="admin-action-btn warn" data-act="admin-delete" data-code="${pc}">삭제</button>
+        </div></div>`; }
       const live = s.status === "진행중", hid = s.display === "숨김", rank = s.type === "ranking", code = esc(s.accessCode);
       return `<div class="admin-item">
         <div class="admin-item-top"><div><strong>[${code}]</strong> ${rank ? (s.picks > 0 ? "🏆" : "💬") : "☕"} ${esc(s.beanInfo)}</div>
@@ -842,6 +871,31 @@ async function adminAction(fn, doneMsg) {
   catch (e) { alert(e.message); }
   finally { setLoading(false); }
 }
+let openingCode = null;   // 예정 세션을 오픈하는 중이면 그 코드
+function startOpening(code) {
+  const s = adminList.find(x => x.accessCode === code);
+  if (!s) return;
+  openingCode = code;
+  $("newBeanRegular").value = s.beanInfo; $("newBeanRanking").value = s.beanInfo;
+  $("createTitle").textContent = "▶ 예정 커핑 오픈하기";
+  $("openingBar").style.display = "block";
+  $("openingBar").innerHTML = `'${esc(s.beanInfo)}'을(를) 오픈해요. 종류를 고르고 아래 버튼을 눌러주세요.<button data-act="admin-open-cancel">취소</button>`;
+  $("createBtn").textContent = "지금 오픈하기";
+  $("createTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function stopOpening() {
+  openingCode = null;
+  $("createTitle").textContent = "🛠️ 새 커핑 오픈하기";
+  $("openingBar").style.display = "none";
+  $("createBtn").textContent = "오픈하기 (랜덤 코드 자동발급)";
+  $("newBeanRegular").value = ""; $("newBeanRanking").value = "";
+}
+function adminPlan() {
+  const title = $("planTitle").value.trim();
+  if (!title) { alert("커핑 제목을 입력해주세요."); return; }
+  adminAction(async () => { const res = await adminCall("plan", { title }); $("planTitle").value = ""; return res; },
+    () => "예정으로 올렸어요! 홈과 매장 도구 첫 화면에 '예정'으로 보여요.");
+}
 function adminCreate() {
   const rank = adminTab === "ranking";
   const title = $(rank ? "newBeanRanking" : "newBeanRegular").value.trim();
@@ -852,11 +906,13 @@ function adminCreate() {
     extra.picks = Number($("rankPicks").value);
     if (!extra.samples.trim()) { alert("샘플 목록을 입력해주세요."); return; }
   }
+  const opening = openingCode;
   adminAction(async () => {
-    const res = await adminCall("create", extra);
+    const res = await adminCall(opening ? "open" : "create", opening ? Object.assign({ code: opening }, extra) : extra);
     $("newBeanRegular").value = ""; $("newBeanRanking").value = ""; $("rankSamples").value = "";
+    if (opening) stopOpening();
     return res;
-  }, () => "세션이 열렸어요! 홈 목록에서 바로 들어갈 수 있어요.");
+  }, () => opening ? "오픈했어요! 이제 다들 평가할 수 있어요." : "세션이 열렸어요! 홈 목록에서 바로 들어갈 수 있어요.");
 }
 function setAdminTab(tab) {
   adminTab = tab;
@@ -890,6 +946,9 @@ document.addEventListener("click", e => {
     case "admin-close": $("adminPanel").style.display = "none"; break;
     case "admin-tab": setAdminTab(d.tab); break;
     case "admin-create": adminCreate(); break;
+    case "admin-plan": adminPlan(); break;
+    case "admin-open-plan": startOpening(d.code); break;
+    case "admin-open-cancel": stopOpening(); break;
     case "admin-update": adminAction(() => adminCall("update", { code: d.code, [d.field]: d.val })); break;
     case "admin-samples": {
       const s = adminList.find(x => x.accessCode === d.code);
