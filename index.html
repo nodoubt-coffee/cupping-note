@@ -191,9 +191,12 @@
   .summary-box > div + .sum-label { margin-top: 14px; }
   .result-circle { width: 28px; height: 28px; border-radius: 50%; display: inline-block; margin-right: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); vertical-align: middle; }
   .rank-summary { background: #fffcf5; border: 1px solid #fbeedc; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
-  .rank-summary div { font-weight: bold; margin-bottom: 6px; }
-  .rank-summary div:last-child { margin-bottom: 0; }
-  .rank-summary small { font-weight: normal; color: #888; margin-left: 4px; }
+  .rs-row + .rs-row { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #f0e2cc; }
+  .rs-top { font-weight: bold; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  .rs-top small { font-weight: normal; color: #888; margin-left: 4px; white-space: nowrap; }
+  .rs-note { margin-top: 12px; font-size: 0.75em; color: #a9a096; }
+  .votes { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 0.82em; font-weight: 600; color: #6e6259; }
+  .vote { white-space: nowrap; }
 
   /* 아카이브 */
   .history-item { padding: 15px 10px; border-bottom: 1px solid var(--border-color); cursor: pointer; border-radius: 8px; }
@@ -756,26 +759,45 @@ function rankModel() {
   return { cups, sc, comment };
 }
 
+// 통합 순위: 점수 → 1등 표 수 → 2등 표 수 순으로 비교, 모두 같으면 공동 순위
+function rankOrder(cups, sc) {
+  const cnt = (n, r) => sc[n].votes.filter(v => v.rank === r).length;
+  const key = n => [sc[n].points, cnt(n, 1), cnt(n, 2)];
+  const sorted = cups.filter(n => sc[n].points > 0).sort((a, b) => {
+    const A = key(a), B = key(b); return B[0] - A[0] || B[1] - A[1] || B[2] - A[2];
+  });
+  let place = 0, prev = null;
+  return sorted.map((n, i) => { const k = key(n).join(); if (k !== prev) { place = i + 1; prev = k; } return { n, place }; });
+}
+// 누가 몇 등으로 골랐는지: 민지🥇 훈구🥉
+const voteLine = (n, sc) => [...sc[n].votes].sort((a, b) => a.rank - b.rank || a.k - b.k)
+  .map(v => `<span class="vote">${esc(v.name)}${MEDAL[v.rank - 1] || v.rank + "위"}</span>`).join("");
+
 function rankingByCup({ cups, sc, comment }) {
-  const order = [...cups].sort((a, b) => sc[b].points - sc[a].points);
-  const voted = order.filter(n => sc[n].points > 0);
-  const summary = voted.length ? '<div class="rank-summary">' + voted.slice(0, 3).map((n, i) =>
-    `<div>${MEDAL[i]} ${esc(n)} <small>${sc[n].points}점 · ${sc[n].votes.length}표</small></div>`).join("") + "</div>" : "";
-  const cards = order.map((n, i) => {
+  const ranked = rankOrder(cups, sc);
+  const tie = p => ranked.filter(x => x.place === p).length > 1 ? "공동 " : "";
+  const pts = Array.from({ length: session.picks }, (_, i) => `${i + 1}등 ${session.picks - i}점`).join(" · ");
+  const summary = ranked.length ? '<div class="rank-summary">' + ranked.filter(x => x.place <= 3).map(({ n, place }) =>
+    `<div class="rs-row"><div class="rs-top">${MEDAL[place - 1]} ${tie(place)}${esc(n)} <small>${sc[n].points}점</small></div>
+      <div class="votes">${voteLine(n, sc)}</div></div>`).join("") +
+    `<div class="rs-note">${pts} · 점수가 같으면 1등 표가 많은 쪽이 위</div></div>` : "";
+  // 컵은 등록한 순서(1~5) 그대로
+  const cards = cups.map((n, i) => {
     const voteOf = k => sc[n].votes.find(v => v.k === k);
-    // 이 컵을 고른 사람(순위순) 먼저, 그다음 코멘트만 쓴 사람
-    const ks = responses.map((r, k) => k).filter(k => voteOf(k) || comment(n, k))
-      .sort((x, y) => (voteOf(x)?.rank ?? 9) - (voteOf(y)?.rank ?? 9) || x - y);
-    const missing = responses.map((r, k) => k).filter(k => !voteOf(k) && !comment(n, k));
+    const reasonOf = k => (voteOf(k)?.reason || "").trim();
+    const ks = responses.map((r, k) => k).filter(k => comment(n, k) || reasonOf(k));
+    const missing = responses.map((r, k) => k).filter(k => !comment(n, k) && !reasonOf(k));
     const rows = ks.map(k => {
-      const v = voteOf(k), c = comment(n, k), medal = v ? (MEDAL[v.rank - 1] || v.rank + "위") + " " : "";
-      const reason = v && (v.reason || "").trim();
-      const body = c ? fmt(c) + (reason ? `<div class="pick-reason">${medal}고른 이유: ${fmt(reason)}</div>` : "") : (reason ? fmt(reason) : "-");
-      return `<div class="comment-row"><span class="who">${medal}${esc(responses[k].name)}</span><div class="comment-text">${body}</div></div>`;
+      const v = voteOf(k), c = comment(n, k), reason = reasonOf(k);
+      const medal = v ? (MEDAL[v.rank - 1] || v.rank + "위") + " " : "";
+      const reasonHtml = reason ? `<div class="pick-reason">${medal}고른 이유: ${fmt(reason)}</div>` : "";
+      return `<div class="comment-row"><span class="who">${esc(responses[k].name)}</span><div class="comment-text">${c ? fmt(c) : ""}${reasonHtml}</div></div>`;
     }).join("") + (missing.length ? `<div class="comment-row empty"><div class="comment-text">미작성: ${missing.map(k => esc(responses[k].name)).join(", ")}</div></div>` : "");
-    return `<div class="cup-card" id="cup${i}"><div class="cup-head"><div class="cup-num">${i + 1}</div><div class="cup-name">${esc(n)}</div><div class="cup-score">${sc[n].points}점</div></div>${rows}</div>`;
+    const votes = sc[n].votes.length ? `<div class="votes">${voteLine(n, sc)}</div>` : "";
+    return `<div class="cup-card" id="cup${i}"><div class="cup-head"><div class="cup-num">${i + 1}</div>
+      <div class="cup-name">${esc(n)}${votes}</div><div class="cup-score">${sc[n].points}점</div></div>${rows}</div>`;
   }).join("");
-  return cupNav(order) + summary + cards + overallBlock();
+  return cupNav(cups) + summary + cards + overallBlock();
 }
 
 function rankingByPerson({ cups, comment }) {
