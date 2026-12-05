@@ -141,6 +141,9 @@
   /* 랭킹/코멘트 폼 */
   .rank-box { background: #fff; border: 1px solid var(--border-color); padding: 15px; border-radius: 10px; margin-bottom: 15px; }
   .rank-box h4 { margin: 0 0 10px; font-size: 1.02em; display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }
+  .form-part { font-size: 1.02em; margin: 6px 0 12px; }
+  .form-part.picks { margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--border-color); }
+  .form-part small { display: block; font-weight: normal; font-size: 0.8em; color: #8c7f75; margin-top: 4px; }
 
   .submit-btn { width: 100%; padding: 15px; background: var(--accent-color); color: #fff; border: none; border-radius: 10px; font-size: 1.05em; font-weight: bold; cursor: pointer; margin-top: 10px; }
   .submit-btn.secondary { background: var(--sub-btn-bg); }
@@ -172,12 +175,14 @@
   .who { display: inline-block; font-size: 0.78em; font-weight: bold; color: var(--accent-color); background: #fbeedc; padding: 2px 8px; border-radius: 6px; margin-bottom: 6px; }
   .comment-text { font-size: 0.92em; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
   .comment-row.empty .comment-text { color: #b5a99f; font-size: 0.82em; }
+  .pick-reason { font-size: 0.84em; color: #8c7f75; margin-top: 6px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
 
   .person-card { border: 1px solid var(--border-color); border-left: 4px solid #c98860; border-radius: 12px; padding: 16px; margin-bottom: 14px; background: #faf8f5; }
   .person-card h4 { margin: 0 0 10px; font-size: 1.02em; }
   .p-item { margin-bottom: 10px; font-size: 0.9em; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
   .p-item .p-label { display: block; font-size: 0.8em; font-weight: bold; color: var(--accent-color); margin-bottom: 2px; }
   .p-item.overall { border-top: 1px dashed var(--border-color); padding-top: 10px; }
+  .p-sep { border-top: 1px dashed var(--border-color); margin: 4px 0 10px; }
 
   .section-title { font-size: 1.02em; margin: 26px 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--border-color); }
   .overall-card { background: #fff5eb; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
@@ -262,9 +267,9 @@
       <div class="input-group"><label>샘플 목록 (쉼표로 구분)</label><input type="text" id="rankSamples" placeholder="예: 1, 2, 3 또는 콜롬비아, 에티오피아"></div>
       <div class="input-group"><label>픽(Pick) 개수 설정</label>
         <select id="rankPicks">
-          <option value="3">Top 3까지 선택</option>
-          <option value="2">Top 2까지 선택</option>
-          <option value="1">Top 1만 선택</option>
+          <option value="3">컵별 코멘트 + Top 3 고르기</option>
+          <option value="2">컵별 코멘트 + Top 2 고르기</option>
+          <option value="1">컵별 코멘트 + Top 1 고르기</option>
           <option value="0" selected>순위 안 매김 (각 컵 느낌만 코멘트)</option>
         </select>
       </div>
@@ -406,7 +411,7 @@ function goHome() { showSection("menuSection"); loadLiveSessions(); }
 
 function typeBadge(s) {
   if (s.type !== "ranking") return '<span class="badge-type regular">☕ 정규</span>';
-  return s.picks > 0 ? `<span class="badge-type">🏆 랭킹 Top${s.picks}</span>` : '<span class="badge-type comment">💬 컵별 코멘트</span>';
+  return s.picks > 0 ? `<span class="badge-type">🏆 컵별 코멘트 + Top${s.picks}</span>` : '<span class="badge-type comment">💬 컵별 코멘트</span>';
 }
 
 /* ───────── 홈 ───────── */
@@ -564,6 +569,11 @@ async function submitRegular() {
 }
 
 /* ───────── 랭킹 / 컵별 코멘트 폼 ───────── */
+// 랭킹 세션도 모든 컵에 코멘트를 쓰고, 그 아래에서 Top N을 골라요
+function cupBoxes(samples) {
+  return samples.map((s, i) => `<div class="rank-box"><h4><span class="cup-num">${i + 1}</span><span>${esc(s)}</span></h4>
+    <textarea id="cupComment${i}" rows="2" placeholder="이 컵에 대한 느낌을 적어주세요."></textarea></div>`).join("");
+}
 function openRankingForm() {
   $("rankTitle").textContent = (session.picks > 0 ? "🏆 " : "💬 ") + session.beanInfo;
   $("rankingOverall").value = "";
@@ -572,16 +582,16 @@ function openRankingForm() {
     f.innerHTML = '<div class="rank-box muted-center">등록된 샘플이 없어요. 관리자 모드에서 샘플을 추가해 주세요.</div>';
   } else if (session.picks > 0) {
     const opts = '<option value="">샘플 선택</option>' + samples.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
-    let h = "";
+    let h = '<h3 class="form-part">☕ 컵별 코멘트</h3>' + cupBoxes(samples) +
+      `<h3 class="form-part picks">🏆 Top ${session.picks} 고르기<small>고른 이유는 비워둬도 돼요.</small></h3>`;
     for (let r = 1; r <= session.picks; r++) {
       h += `<div class="rank-box"><h4>${MEDAL[r - 1]} ${r}위 픽</h4>
         <div class="input-group"><select id="rankPick${r}">${opts}</select></div>
-        <div class="input-group" style="margin:0;"><textarea id="rankReason${r}" rows="2" placeholder="선택 이유를 적어주세요"></textarea></div></div>`;
+        <div class="input-group" style="margin:0;"><textarea id="rankReason${r}" rows="2" placeholder="(선택) 고른 이유"></textarea></div></div>`;
     }
     f.innerHTML = h;
   } else {
-    f.innerHTML = samples.map((s, i) => `<div class="rank-box"><h4><span class="cup-num">${i + 1}</span><span>${esc(s)}</span></h4>
-      <textarea id="cupComment${i}" rows="2" placeholder="이 컵에 대한 느낌을 적어주세요."></textarea></div>`).join("");
+    f.innerHTML = cupBoxes(samples);
   }
   $("rankingName").value = savedName();
   showSection("rankingFormSection");
@@ -589,15 +599,12 @@ function openRankingForm() {
 }
 function fillRankingForm(mine) {
   $("rankingOverall").value = mine.overall || "";
-  if (session.picks > 0) {
-    for (let r = 1; r <= session.picks; r++) {
-      const p = (mine.picks || [])[r - 1] || {};
-      if ($("rankPick" + r)) $("rankPick" + r).value = p.s || "";
-      if ($("rankReason" + r)) $("rankReason" + r).value = p.t || "";
-    }
-  } else {
-    const m = alignCups(session, [mine]).byResp[0];
-    (session.samples || []).forEach((s, i) => { const ta = $("cupComment" + i); if (ta) ta.value = m[i] || ""; });
+  const m = alignCups(session, [mine]).byResp[0];
+  (session.samples || []).forEach((s, i) => { const ta = $("cupComment" + i); if (ta) ta.value = m[i] || ""; });
+  for (let r = 1; r <= session.picks; r++) {
+    const p = (mine.picks || [])[r - 1] || {};
+    if ($("rankPick" + r)) $("rankPick" + r).value = p.s || "";
+    if ($("rankReason" + r)) $("rankReason" + r).value = p.t || "";
   }
 }
 async function submitRanking() {
@@ -606,6 +613,7 @@ async function submitRanking() {
   const samples = session.samples || [];
   if (!samples.length) { alert("등록된 샘플이 없어요."); return; }
   const payload = { action: "submit", type: "ranking", accessCode: session.accessCode, beanInfo: session.beanInfo, name, overall: $("rankingOverall").value.trim() };
+  payload.cups = samples.map((s, i) => ({ s, t: ($("cupComment" + i)?.value || "").trim() }));
   if (session.picks > 0) {
     const used = [];
     for (let r = 1; r <= session.picks; r++) {
@@ -616,8 +624,6 @@ async function submitRanking() {
       payload["top" + r] = v;
       payload["reason" + r] = $("rankReason" + r).value.trim();
     }
-  } else {
-    payload.cups = samples.map((s, i) => ({ s, t: ($("cupComment" + i)?.value || "").trim() }));
   }
   await doSubmit($("submitRankingBtn"), name, payload);
 }
@@ -668,7 +674,7 @@ function renderResults() {
   const isRank = session.type === "ranking";
   let cupsCount = 0, html;
   if (!isRank) html = regularResults();
-  else if (session.picks > 0) { const m = rankModel(); cupsCount = m.cups.length; html = view === "cup" ? rankingByCup(m) : rankingByPerson(); }
+  else if (session.picks > 0) { const m = rankModel(); cupsCount = m.cups.length; html = view === "cup" ? rankingByCup(m) : rankingByPerson(m); }
   else { const m = alignCups(session, responses); cupsCount = m.cups.length; html = view === "cup" ? commentByCup(m) : commentByPerson(m); }
 
   const live = session.status === "진행중";
@@ -733,41 +739,54 @@ function commentByPerson({ cups, byResp }) {
     "</div>").join("");
 }
 
+// 랭킹 세션: 점수 + 컵별 코멘트를 함께 묶어요
 function rankModel() {
-  const cups = [...(session.samples || [])], sc = {};
+  const a = alignCups(session, responses);
+  const cups = [...a.cups], sc = {};
   const ensure = n => { if (!sc[n]) { sc[n] = { points: 0, votes: [] }; if (!cups.includes(n)) cups.push(n); } };
   cups.forEach(ensure);
-  responses.forEach(r => (r.picks || []).forEach((p, idx) => {
+  responses.forEach((r, k) => (r.picks || []).forEach((p, idx) => {
     if (!p.s || idx >= session.picks) return;
     ensure(p.s);
     sc[p.s].points += session.picks - idx;
-    sc[p.s].votes.push({ name: r.name, rank: idx + 1, reason: p.t });
+    sc[p.s].votes.push({ k, name: r.name, rank: idx + 1, reason: p.t });
   }));
-  return { cups, sc };
+  // 컵 이름 → 사람별 코멘트
+  const comment = (n, k) => { const i = a.cups.indexOf(n); return i > -1 ? (a.byResp[k][i] || "") : ""; };
+  return { cups, sc, comment };
 }
 
-function rankingByCup({ cups, sc }) {
+function rankingByCup({ cups, sc, comment }) {
   const order = [...cups].sort((a, b) => sc[b].points - sc[a].points);
   const voted = order.filter(n => sc[n].points > 0);
   const summary = voted.length ? '<div class="rank-summary">' + voted.slice(0, 3).map((n, i) =>
     `<div>${MEDAL[i]} ${esc(n)} <small>${sc[n].points}점 · ${sc[n].votes.length}표</small></div>`).join("") + "</div>" : "";
   const cards = order.map((n, i) => {
-    const v = [...sc[n].votes].sort((a, b) => a.rank - b.rank);
-    const rows = v.length
-      ? v.map(x => `<div class="comment-row"><span class="who">${MEDAL[x.rank - 1] || x.rank + "위"} ${esc(x.name)}</span><div class="comment-text">${fmt(x.reason) || "-"}</div></div>`).join("")
-      : '<div class="comment-row empty"><div class="comment-text">아무도 고르지 않았어요</div></div>';
+    const voteOf = k => sc[n].votes.find(v => v.k === k);
+    // 이 컵을 고른 사람(순위순) 먼저, 그다음 코멘트만 쓴 사람
+    const ks = responses.map((r, k) => k).filter(k => voteOf(k) || comment(n, k))
+      .sort((x, y) => (voteOf(x)?.rank ?? 9) - (voteOf(y)?.rank ?? 9) || x - y);
+    const missing = responses.map((r, k) => k).filter(k => !voteOf(k) && !comment(n, k));
+    const rows = ks.map(k => {
+      const v = voteOf(k), c = comment(n, k), medal = v ? (MEDAL[v.rank - 1] || v.rank + "위") + " " : "";
+      const reason = v && (v.reason || "").trim();
+      const body = c ? fmt(c) + (reason ? `<div class="pick-reason">${medal}고른 이유: ${fmt(reason)}</div>` : "") : (reason ? fmt(reason) : "-");
+      return `<div class="comment-row"><span class="who">${medal}${esc(responses[k].name)}</span><div class="comment-text">${body}</div></div>`;
+    }).join("") + (missing.length ? `<div class="comment-row empty"><div class="comment-text">미작성: ${missing.map(k => esc(responses[k].name)).join(", ")}</div></div>` : "");
     return `<div class="cup-card" id="cup${i}"><div class="cup-head"><div class="cup-num">${i + 1}</div><div class="cup-name">${esc(n)}</div><div class="cup-score">${sc[n].points}점</div></div>${rows}</div>`;
   }).join("");
   return cupNav(order) + summary + cards + overallBlock();
 }
 
-function rankingByPerson() {
-  return responses.map(r => {
+function rankingByPerson({ cups, comment }) {
+  return responses.map((r, k) => {
     let items = "";
     (r.picks || []).forEach((p, idx) => {
       if (p.s && idx < session.picks) items += `<div class="p-item"><span class="p-label">${MEDAL[idx]} ${idx + 1}위 · ${esc(p.s)}</span>${fmt(p.t) || "-"}</div>`;
     });
+    const cupItems = cups.map((n, i) => { const c = comment(n, k); return c ? `<div class="p-item"><span class="p-label">${i + 1}. ${esc(n)}</span>${fmt(c)}</div>` : ""; }).join("");
     return `<div class="person-card"><h4>👤 ${esc(r.name)}</h4>${items}` +
+      (items && cupItems ? '<div class="p-sep"></div>' : "") + cupItems +
       ((r.overall || "").trim() ? `<div class="p-item overall"><span class="p-label">총평</span>${fmt(r.overall)}</div>` : "") + "</div>";
   }).join("");
 }
