@@ -4,33 +4,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>&lt;No Doubt&gt; Cupping Note</title>
+<meta name="theme-color" content="#F3F2F0">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-  :root {
-    --primary-color: #3c322c; --accent-color: #b86b35;
-    --bg-color: #f4f1ea; --card-bg: #ffffff;
-    --tag-bg: #ede7de; --border-color: #e5ded4; --sub-btn-bg: #6e6259;
-  }
-  * { box-sizing: border-box; }
-  body { font-family: 'Pretendard', -apple-system, sans-serif; background: var(--bg-color); color: var(--primary-color); max-width: 800px; margin: 0 auto; padding: 20px; padding-bottom: 50px; -webkit-tap-highlight-color: transparent; }
+/* 노다웃 매장 도구 디자인 시스템 (허브·재고와 같은 색·간격·모서리) */
+:root{
+  --wall:#F3F2F0; --paper:#FFFFFF; --latte:#F2E8D8;
+  --ink:#201C1A; --ink-2:#6B6560; --ink-3:#958E88; --line:#EDEBE8; --line2:#E3E0DC; --press:#EEECE9;
+  --brick:#893224; --brick-press:#6F2619;
+  --now:#C2352B; --now-tint:#FCEBE8; --soon:#9A5A0E; --soon-tint:#FAF0DF;
+  --done:#2C6E50; --done-tint:#E3F1E9; --plan:#23408E; --plan-tint:#E8EDF8;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--wall);color:var(--ink)}
+body{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:16px;line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+button{font:inherit;font-weight:600;cursor:pointer;color:var(--ink);background:var(--press);border:0;border-radius:14px;padding:9px 14px;
+  transition:transform 120ms ease-out,background-color 120ms ease-out}
+button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--wall);border:1.5px solid transparent;border-radius:12px;padding:10px 12px;width:100%}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brick);background:var(--paper)}
+textarea{resize:vertical}
+.back{display:flex;width:max-content;align-items:center;min-height:40px;margin-left:-6px;padding:0 6px;font-size:14px;font-weight:600;color:var(--ink-2);text-decoration:none}
+.brand-logo-img{display:block;width:min(150px,42vw);height:auto;margin:2px 0 0}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:16px;
+  font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw}
+#toast.show{opacity:1}
+#toast.err{background:var(--now)}
+.modal-bg{position:fixed;inset:0;background:rgba(32,28,26,.38);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--paper);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));
+  max-height:92vh;overflow:auto;box-shadow:0 -8px 32px rgba(32,28,26,.12)}
+.modal h3{margin:0 0 6px;font-size:20px;font-weight:800;letter-spacing:-.4px}
+  /* 예전 이름 → 새 색 */
+  :root { --primary-color: var(--ink); --accent-color: var(--brick); --bg-color: var(--wall); --card-bg: var(--paper);
+    --tag-bg: var(--press); --border-color: var(--line); --sub-btn-bg: var(--press); }
+  body { max-width: 640px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 20px 50px; }
   button, input, textarea, select { font-family: inherit; }
-
-  .hub-back { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; color: #8c7f75; font-size: 0.9em; text-decoration: none; }
-  .hub-back:active { opacity: .6; }
-  .brand-logo { text-align: center; margin: 15px 0 35px; font-family: Georgia, serif; color: #5a2a22; font-size: 2.2em; font-weight: bold; letter-spacing: 1px; cursor: pointer; }
-  .brand-logo .sub { display: block; font-family: sans-serif; font-size: 0.35em; font-weight: 400; letter-spacing: 6px; color: #7a6e65; margin-top: 8px; margin-left: 6px; }
-  .logo-word { position: relative; display: block; width: min(230px, 62vw); margin: 0 auto; }
+  .hub-back { display: flex; width: max-content; align-items: center; min-height: 40px; margin-left: -6px; padding: 0 6px; color: var(--ink-2); font-size: 14px; font-weight: 600; text-decoration: none; }
+  .brand-logo { margin: 2px 0 22px; cursor: pointer; text-align: center; }
+  .logo-word { position: relative; display: block; width: min(200px, 54vw); margin: 0 auto; }
   .logo-img { display: block; width: 100%; height: auto; }
 
-  /* 🎄 크리스마스 (12월에만 자동으로 보여요 / 미리보기: 주소 뒤에 ?xmas) */
+  /* 12월 크리스마스 (12월에만 자동으로 보여요 / 미리보기: 주소 뒤에 ?xmas) */
   .xmas-only { display: none !important; }
   body.xmas .xmas-only { display: block !important; }
-  .garland { position: relative; height: 44px; margin: -8px -20px 0; pointer-events: none; }
+  .garland { position: relative; height: 44px; margin: calc(-14px - env(safe-area-inset-top)) -20px 0; pointer-events: none; }
   .garland svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .bulb { position: absolute; width: 9px; height: 13px; margin-left: -4.5px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; animation: twinkle 2.4s ease-in-out infinite; }
   .bulb::before { content: ""; position: absolute; top: -4px; left: 2px; width: 5px; height: 5px; border-radius: 1px; background: #5c4033; }
   @keyframes twinkle { 0%, 100% { opacity: 1; filter: brightness(1.1); } 50% { opacity: 0.45; filter: brightness(0.8); } }
   .holly { position: absolute; top: -12px; right: -24px; width: 38px; height: 32px; transform: rotate(14deg); }
-  .app-section { position: relative; }
   body.xmas { padding-bottom: 80px; }
   .deco { position: absolute; inset: 0; pointer-events: none; }
   .deco svg { position: absolute; }
@@ -41,189 +66,194 @@
   .bauble svg { display: block; width: 18px; height: auto; overflow: visible; }
   @keyframes swing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
   @media (prefers-reduced-motion: reduce) { .bulb, .bauble { animation: none; } }
+  body.xmas .app-section { margin-top: 44px; margin-bottom: 60px; }
 
-  .loading { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--primary-color); color: #f7f4ef; padding: 8px 16px; border-radius: 20px; font-size: 0.85em; z-index: 50; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+  .loading { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 50; display: none; }
   .loading.show { display: block; }
 
-  .app-section { background: var(--card-bg); padding: 28px 22px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); margin-bottom: 20px; border: 1px solid var(--border-color); display: none; }
+  .app-section { position: relative; background: var(--paper); padding: 22px 20px; border-radius: 24px; margin-bottom: 16px; display: none; }
   .app-section.active { display: block; }
-  .sec-h { margin-top: 0; font-size: 1.15em; color: var(--accent-color); }
-  .muted-center { text-align: center; color: #888; margin: 20px 0; }
-  .error-text { text-align: center; color: #c0392b; }
-  .divider { border: 0; border-top: 1px dashed var(--border-color); margin: 25px 0; }
+  .sec-h { margin: 0 0 14px; font-size: 20px; font-weight: 800; letter-spacing: -.4px; color: var(--ink); }
+  .muted-center { text-align: center; color: var(--ink-3); margin: 20px 0; }
+  .error-text { text-align: center; color: var(--now); }
+  .divider { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
 
-  .bean-display { background: var(--primary-color); color: #f7f4ef; text-align: center; padding: 16px; border-radius: 10px; margin-bottom: 25px; font-size: 1.1em; font-weight: bold; word-break: keep-all; overflow-wrap: anywhere; }
-  .bean-display.dark { background: #1a1a1a; color: #ffd700; }
-  .bean-display.result { background: var(--sub-btn-bg); margin-bottom: 8px; }
-  .bean-display.result.dark { background: #1a1a1a; }
+  .bean-display { background: var(--ink); color: #fff; text-align: center; padding: 16px; border-radius: 16px; margin-bottom: 22px; font-size: 18px; font-weight: 800; letter-spacing: -.3px; overflow-wrap: anywhere; }
+  .bean-display.dark { background: var(--ink); color: #fff; }
+  .bean-display.result { margin-bottom: 8px; }
 
   .input-group { margin-bottom: 15px; }
-  .input-group label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.95em; color: #555; }
-  .input-group input[type="text"], .input-group textarea, .input-group select, .rank-box textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--border-color); background: #faf8f5; border-radius: 8px; font-size: 1em; outline: none; color: var(--primary-color); }
-  .input-group input:focus, .input-group textarea:focus, .input-group select:focus, .rank-box textarea:focus { border-color: var(--accent-color); background: #fff; }
+  .input-group label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: var(--ink-2); }
+  .input-group input[type="text"], .input-group textarea, .input-group select, .rank-box textarea { width: 100%; padding: 12px 14px; border: 1.5px solid transparent; background: var(--wall); border-radius: 12px; font-size: 16px; outline: none; color: var(--ink); }
+  .input-group input:focus, .input-group textarea:focus, .input-group select:focus, .rank-box textarea:focus { border-color: var(--brick); background: var(--paper); }
   .name-row { display: flex; gap: 8px; }
   .name-row input { flex: 1; }
-  .edit-notice { font-size: 0.8em; color: var(--accent-color); margin-top: 6px; display: none; }
+  .edit-notice { font-size: 13px; color: var(--soon); margin-top: 6px; display: none; }
 
   /* 홈 세션 카드 */
-  .live-sessions-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
-  .live-card { background: #fffaf5; border: 1px solid #fbdcbb; padding: 18px; border-radius: 14px; box-shadow: 0 2px 8px rgba(184,107,53,0.05); }
-  .live-card.closed { background: #fbf9f6; border-color: #e5ded4; }
-  .live-card.ranking-mode { background: #fdfdfa; border-color: #c98860; }
+  .live-sessions-container { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+  .live-card { background: var(--wall); padding: 16px 18px; border-radius: 20px; }
+  .live-card.closed { background: var(--wall); }
+  .live-card.closed .bean-title { color: var(--ink-2); }
+  .live-card.ranking-mode { background: var(--wall); }
   .live-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
-  .bean-title { font-weight: bold; font-size: 1.1em; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
-  .bean-code { font-size: 0.78em; color: var(--accent-color); background: #fbeedc; padding: 3px 8px; border-radius: 6px; font-weight: bold; letter-spacing: 1px; white-space: nowrap; }
+  .bean-title { font-weight: 800; font-size: 17px; letter-spacing: -.2px; line-height: 1.35; overflow-wrap: anywhere; }
+  .bean-code { font-size: 12px; color: var(--ink-2); background: var(--press); padding: 3px 9px; border-radius: 999px; font-weight: 700; letter-spacing: 1px; white-space: nowrap; }
   .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
-  .badges span { font-size: 0.75em; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
-  .badge-live { background: #e2f0cb; color: #2d6a4f; }
-  /* 예정: 진행(초록·분홍)과 다른 파랑 */
-  .live-card.planned { background: #f3f5ff; border-color: #c5cdf7; }
-  .badge-planned { background: #4c6ef5; color: #fff; }
-  .planned-note { font-size: 0.85em; color: #6b7bbf; }
-  .plan-box { background: #3c322c; border-radius: 10px; padding: 14px; margin-bottom: 18px; }
+  .badges span { font-size: 12px; padding: 3px 10px; border-radius: 999px; font-weight: 700; }
+  .badge-live { background: var(--soon-tint); color: var(--soon); }
+  .live-card.planned { background: var(--plan-tint); }
+  .badge-planned { background: var(--paper); color: var(--plan); }
+  .planned-note { font-size: 14px; color: var(--plan); }
+  .plan-box { background: rgba(255,255,255,.06); border-radius: 16px; padding: 14px; margin-bottom: 18px; }
   .plan-box .row { display: flex; gap: 8px; }
   .plan-box input { flex: 1; min-width: 0; }
-  .plan-box button { flex: none; white-space: nowrap; background: #4c6ef5; color: #fff; border: 0; border-radius: 8px; padding: 0 14px; font-weight: bold; cursor: pointer; }
-  .opening { background: #4c6ef5; color: #fff; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; font-size: 0.9em; display: none; }
-  .opening button { background: transparent; border: 1px solid rgba(255,255,255,.6); color: #fff; border-radius: 6px; padding: 3px 8px; margin-left: 6px; cursor: pointer; }
-  .badge-closed { background: #eee; color: #777; }
-  .badge-type { background: #1a1a1a; color: #ffd700; }
-  .badge-type.regular { background: #52b788; color: #fff; }
-  .badge-type.comment { background: #c98860; color: #fff; }
+  .plan-box button { flex: none; white-space: nowrap; background: var(--plan-tint); color: var(--plan); border: 0; border-radius: 12px; padding: 0 14px; font-weight: 700; cursor: pointer; }
+  .opening { background: var(--plan-tint); color: var(--plan); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-size: 14px; font-weight: 600; display: none; }
+  .opening button { background: var(--paper); border: 0; color: var(--plan); border-radius: 999px; padding: 3px 10px; margin-left: 6px; cursor: pointer; font-weight: 700; }
+  .badge-closed { background: var(--press); color: var(--ink-2); }
+  .badge-type { background: var(--paper); color: var(--ink); }
+  .badge-type.regular { background: var(--paper); color: var(--ink); }
+  .badge-type.comment { background: var(--paper); color: var(--ink); }
   .live-card-btns { display: flex; gap: 8px; }
-  .live-card-btns button { flex: 1; padding: 11px; border-radius: 8px; font-size: 0.92em; font-weight: bold; cursor: pointer; border: none; }
-  .btn-eval { background: var(--accent-color); color: #fff; }
-  .btn-result { background: var(--tag-bg); color: var(--primary-color); }
+  .live-card-btns button { flex: 1; padding: 12px; border-radius: 14px; font-size: 15px; font-weight: 700; cursor: pointer; border: none; }
+  .btn-eval { background: var(--brick); color: #fff; }
+  .btn-result { background: var(--paper); color: var(--ink); }
 
   .fallback-toggle-area { text-align: center; margin-top: 15px; }
-  .link-btn { background: none; border: none; color: #8c7f75; font-size: 0.88em; cursor: pointer; text-decoration: underline; }
-  .fallback-box { background: #faf8f5; padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); margin-top: 10px; display: none; }
+  .link-btn { background: none; border: none; color: var(--ink-3); font-size: 14px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .fallback-box { background: var(--wall); padding: 15px; border-radius: 16px; margin-top: 10px; display: none; }
   .btn-row { display: flex; gap: 8px; }
   .btn-row .submit-btn { margin-top: 0; padding: 11px; }
 
   /* 정규 폼 */
-  .form-h { margin: 30px 0 14px; font-size: 1.05em; }
+  .form-h { margin: 28px 0 12px; font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
   .color-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 25px; justify-items: center; }
-  .color-chip { width: 100%; max-width: 45px; aspect-ratio: 1 / 1; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.05), 0 2px 5px rgba(0,0,0,0.06); transition: all 0.2s; border: 3px solid transparent; }
-  .color-chip.selected { transform: scale(1.15); box-shadow: 0 4px 10px rgba(0,0,0,0.15); border-color: #3c322c; }
-  .selected-pool-container { border: 2px dashed var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 12px; background: #fdfbf7; min-height: 40px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .empty-pool-text { color: #a9a096; font-size: 0.9em; width: 100%; text-align: center; }
-  .pool-tag { background: var(--accent-color); color: #fff; padding: 6px 12px; border-radius: 16px; font-size: 0.88em; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .color-chip { width: 100%; max-width: 45px; aspect-ratio: 1 / 1; border-radius: 50%; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); transition: transform 120ms ease-out; border: 3px solid transparent; }
+  .color-chip.selected { transform: scale(1.12); border-color: var(--ink); }
+  .selected-pool-container { border: 1.5px dashed var(--line2); border-radius: 16px; padding: 14px; margin-bottom: 12px; background: var(--paper); min-height: 40px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .empty-pool-text { color: var(--ink-3); font-size: 14px; width: 100%; text-align: center; }
+  .pool-tag { background: var(--brick); color: #fff; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
   .pool-tag::after { content: '×'; font-weight: normal; opacity: 0.8; }
-  .custom-add-row { display: flex; gap: 8px; margin-bottom: 25px; }
-  .custom-add-row input { flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--border-color); background: #faf8f5; border-radius: 8px; font-size: 1em; outline: none; }
-  .custom-add-row button { flex: none; white-space: nowrap; background: var(--sub-btn-bg); color: #fff; border: none; border-radius: 8px; padding: 0 16px; font-weight: bold; cursor: pointer; }
+  .custom-add-row { display: flex; gap: 8px; margin-bottom: 22px; }
+  .custom-add-row input { flex: 1; min-width: 0; padding: 10px 14px; border: 1.5px solid transparent; background: var(--wall); border-radius: 12px; font-size: 16px; outline: none; }
+  .custom-add-row input:focus { border-color: var(--brick); background: var(--paper); }
+  .custom-add-row button { flex: none; white-space: nowrap; background: var(--press); color: var(--ink); border: none; border-radius: 12px; padding: 0 16px; font-weight: 700; cursor: pointer; }
   /* 향미 노트: 갈래 → 소분류 → 노트 */
   .note-cats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .note-cat { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 2px 8px; border: 1px solid var(--border-color); border-radius: 12px; background: #faf8f5; font: inherit; font-size: 0.8em; font-weight: bold; line-height: 1.2; text-align: center; min-height: 72px; color: var(--primary-color); cursor: pointer; }
-  .note-cat .em { font-size: 1.7em; }
+  .note-cat { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 2px; border: 0; border-radius: 16px; background: var(--wall); font: inherit; font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; min-height: 58px; color: var(--ink); cursor: pointer; }
+  .note-cat .em { display: none; }
   .note-cat .nm { white-space: pre-line; word-break: keep-all; }
-  .note-cat.on { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
-  .note-cnt { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--accent-color); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
+  .note-cat.on { background: var(--ink); color: #fff; }
+  .note-cnt { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; border-radius: 999px; background: var(--brick); color: #fff; font-size: 11px; font-weight: 800; display: grid; place-items: center; padding: 0 5px; }
   .note-step { margin-top: 14px; }
-  .note-path { font-size: 0.82em; color: #8c7f75; margin: 0 0 8px; }
-  .note-path b { color: var(--primary-color); }
+  .note-path { font-size: 13px; color: var(--ink-3); margin: 0 0 8px; }
+  .note-path b { color: var(--ink); }
   .note-subs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .note-sub { position: relative; border: 1px solid var(--border-color); background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 0.88em; font-weight: 600; color: var(--primary-color); cursor: pointer; }
-  .note-sub.on { border-color: var(--accent-color); color: var(--accent-color); background: #fbeedc; }
+  .note-sub { position: relative; border: 0; background: var(--wall); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .note-sub.on { background: var(--ink); color: #fff; }
   .note-sub .note-cnt { top: -7px; right: -6px; }
-  .note-list { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color); }
-  .note-hint { font-size: 0.82em; color: #a9a096; margin: 12px 0 0; }
-  .note-list .tag { border: 0; font: inherit; font-size: 0.88em; padding: 8px 14px; color: var(--primary-color); }
+  .note-list { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .note-hint { font-size: 13px; color: var(--ink-3); margin: 12px 0 0; }
+  .note-list .tag { border: 0; font: inherit; font-size: 14px; padding: 8px 14px; color: var(--ink); }
   .note-list .tag.selected { color: #fff; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
   .tags.no-sub { margin-top: 12px; }
-  .tag { padding: 7px 13px; background: var(--tag-bg); border-radius: 18px; font-size: 0.85em; cursor: pointer; user-select: none; }
-  .tag.selected { background: var(--accent-color); color: #fff; font-weight: bold; }
-  .tag.static { cursor: default; }
-  .tag.static b { color: var(--accent-color); margin-left: 5px; }
+  .tag { padding: 7px 13px; background: var(--wall); border-radius: 999px; font-size: 14px; cursor: pointer; user-select: none; }
+  .tag.selected { background: var(--brick); color: #fff; font-weight: 700; }
+  .tag.static { cursor: default; background: var(--paper); }
+  .tag.static b { color: var(--brick); margin-left: 5px; }
 
   /* 랭킹/코멘트 폼 */
-  .rank-box { background: #fff; border: 1px solid var(--border-color); padding: 15px; border-radius: 10px; margin-bottom: 15px; }
-  .rank-box h4 { margin: 0 0 10px; font-size: 1.02em; display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }
-  .form-part { font-size: 1.02em; margin: 6px 0 12px; }
-  .form-part.picks { margin-top: 28px; padding-top: 20px; border-top: 1px dashed var(--border-color); }
-  .form-part small { display: block; font-weight: normal; font-size: 0.8em; color: #8c7f75; margin-top: 4px; }
+  .rank-box { background: var(--paper); border: 1px solid var(--line); padding: 14px 16px; border-radius: 16px; margin-bottom: 12px; }
+  .rank-box h4 { margin: 0 0 10px; font-size: 16px; font-weight: 800; display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }
+  .form-part { font-size: 17px; font-weight: 800; margin: 6px 0 12px; }
+  .form-part.picks { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .form-part small { display: block; font-weight: 500; font-size: 13px; color: var(--ink-3); margin-top: 4px; }
 
-  .submit-btn { width: 100%; padding: 15px; background: var(--accent-color); color: #fff; border: none; border-radius: 10px; font-size: 1.05em; font-weight: bold; cursor: pointer; margin-top: 10px; }
-  .submit-btn.secondary { background: var(--sub-btn-bg); }
-  .submit-btn.dark { background: #1a1a1a; color: #ffd700; }
-  .submit-btn.outline { background: transparent; border: 2px solid var(--sub-btn-bg); color: var(--sub-btn-bg); }
-  .submit-btn.small { width: auto; margin: 0; padding: 0 14px; font-size: 0.85em; }
-  .submit-btn:disabled { background: #ccc; color: #fff; border: none; cursor: not-allowed; }
+  .submit-btn { width: 100%; padding: 15px; background: var(--brick); color: #fff; border: none; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 10px; transition: transform 120ms ease-out; }
+  .submit-btn:active { transform: scale(.97); }
+  .submit-btn.secondary { background: var(--press); color: var(--ink); }
+  .submit-btn.dark { background: var(--brick); color: #fff; }
+  .submit-btn.outline { background: var(--press); border: 0; color: var(--ink); }
+  .submit-btn.small { width: auto; margin: 0; padding: 0 14px; font-size: 14px; }
+  .submit-btn:disabled { background: var(--press); color: var(--ink-3); cursor: not-allowed; }
 
   /* 결과 화면 */
-  .meta-line { text-align: center; font-size: 0.8em; color: #8c7f75; margin-bottom: 18px; }
-  .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #52b788; margin-right: 5px; vertical-align: middle; animation: pulse 2s infinite; }
+  .meta-line { text-align: center; font-size: 13px; color: var(--ink-3); margin-bottom: 18px; }
+  .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--soon); margin-right: 5px; vertical-align: middle; animation: pulse 2s infinite; }
   @keyframes pulse { 50% { opacity: 0.3; } }
-  .view-toggle { display: flex; background: var(--tag-bg); border-radius: 10px; padding: 4px; margin-bottom: 14px; }
-  .view-toggle button { flex: 1; border: none; background: transparent; padding: 10px; border-radius: 8px; font-size: 0.95em; font-weight: bold; color: #8c7f75; cursor: pointer; }
-  .view-toggle button.on { background: #fff; color: var(--primary-color); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+  .view-toggle { display: flex; background: var(--press); border-radius: 999px; padding: 4px; margin-bottom: 14px; }
+  .view-toggle button { flex: 1; border: none; background: transparent; padding: 10px; border-radius: 999px; font-size: 15px; font-weight: 700; color: var(--ink-2); cursor: pointer; }
+  .view-toggle button.on { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgba(32,28,26,.08); }
 
-  .cup-nav { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 12px; margin-bottom: 6px; position: sticky; top: 0; background: var(--card-bg); z-index: 5; scrollbar-width: none; }
+  .cup-nav { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 12px; margin-bottom: 6px; position: sticky; top: 0; background: var(--paper); z-index: 5; scrollbar-width: none; }
   .cup-nav::-webkit-scrollbar { display: none; }
-  .cup-nav a { flex-shrink: 0; text-decoration: none; background: var(--tag-bg); color: var(--primary-color); padding: 6px 12px; border-radius: 16px; font-size: 0.82em; font-weight: bold; white-space: nowrap; }
+  .cup-nav a { flex-shrink: 0; text-decoration: none; background: var(--wall); color: var(--ink); padding: 7px 13px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; }
 
-  .cup-card { border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 14px; overflow: hidden; scroll-margin-top: 56px; }
-  .cup-head { background: #faf8f5; padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; border-bottom: 1px solid var(--border-color); }
-  .cup-num { flex-shrink: 0; min-width: 28px; height: 28px; border-radius: 14px; background: var(--accent-color); color: #fff; font-weight: bold; font-size: 0.85em; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
-  .cup-name { font-weight: bold; line-height: 1.35; flex: 1; word-break: keep-all; overflow-wrap: anywhere; }
-  .cup-count { flex-shrink: 0; font-size: 0.75em; color: #8c7f75; margin-top: 4px; }
-  .cup-score { flex-shrink: 0; font-size: 0.78em; color: var(--accent-color); font-weight: bold; margin-top: 4px; }
-  .comment-row { padding: 12px 16px; border-bottom: 1px dashed #f0e9df; }
+  .cup-card { background: var(--wall); border-radius: 20px; margin-bottom: 12px; overflow: hidden; scroll-margin-top: 56px; }
+  .cup-head { padding: 14px 16px; display: flex; gap: 10px; align-items: flex-start; border-bottom: 1px solid var(--line2); }
+  .cup-num { flex-shrink: 0; min-width: 28px; height: 28px; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 800; font-size: 13px; display: inline-flex; align-items: center; justify-content: center; padding: 0 6px; }
+  .cup-name { font-weight: 800; line-height: 1.35; flex: 1; overflow-wrap: anywhere; }
+  .cup-count { flex-shrink: 0; font-size: 12px; color: var(--ink-3); margin-top: 4px; }
+  .cup-score { flex-shrink: 0; font-size: 13px; color: var(--brick); font-weight: 800; margin-top: 4px; }
+  .comment-row { padding: 12px 16px; border-bottom: 1px solid var(--line2); }
   .comment-row:last-child { border-bottom: none; }
-  .who { display: inline-block; font-size: 0.78em; font-weight: bold; color: var(--accent-color); background: #fbeedc; padding: 2px 8px; border-radius: 6px; margin-bottom: 6px; }
-  .comment-text { font-size: 0.92em; line-height: 1.55; word-break: keep-all; overflow-wrap: anywhere; }
-  .comment-row.empty .comment-text { color: #b5a99f; font-size: 0.82em; }
-  .pick-reason { font-size: 0.84em; color: #8c7f75; margin-top: 6px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+  .who { display: inline-block; font-size: 12px; font-weight: 700; color: var(--ink-2); background: var(--paper); padding: 2px 9px; border-radius: 999px; margin-bottom: 6px; }
+  .comment-text { font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+  .comment-row.empty .comment-text { color: var(--ink-3); font-size: 13px; }
+  .pick-reason { font-size: 14px; color: var(--ink-2); margin-top: 6px; line-height: 1.5; overflow-wrap: anywhere; }
 
-  .person-card { border: 1px solid var(--border-color); border-left: 4px solid #c98860; border-radius: 12px; padding: 16px; margin-bottom: 14px; background: #faf8f5; }
-  .person-card h4 { margin: 0 0 10px; font-size: 1.02em; }
-  .p-item { margin-bottom: 10px; font-size: 0.9em; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
-  .p-item .p-label { display: block; font-size: 0.8em; font-weight: bold; color: var(--accent-color); margin-bottom: 2px; }
-  .p-item.overall { border-top: 1px dashed var(--border-color); padding-top: 10px; }
-  .p-sep { border-top: 1px dashed var(--border-color); margin: 4px 0 10px; }
+  .person-card { border-radius: 20px; padding: 16px 18px; margin-bottom: 12px; background: var(--wall); }
+  .person-card h4 { margin: 0 0 10px; font-size: 16px; font-weight: 800; }
+  .p-item { margin-bottom: 10px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+  .p-item .p-label { display: block; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 2px; }
+  .p-item.overall { border-top: 1px solid var(--line2); padding-top: 10px; }
+  .p-sep { border-top: 1px solid var(--line2); margin: 4px 0 10px; }
 
-  .section-title { font-size: 1.02em; margin: 26px 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--border-color); }
-  .overall-card { background: #fff5eb; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
-  .summary-box { background: #fff5eb; padding: 15px; border-radius: 10px; margin-bottom: 18px; }
-  .sum-label { font-weight: bold; font-size: 0.9em; margin: 4px 0 8px; }
+  .section-title { font-size: 17px; font-weight: 800; margin: 26px 0 10px; }
+  .overall-card { background: var(--latte); border-radius: 16px; padding: 12px 14px; margin-bottom: 8px; }
+  .summary-box { background: var(--latte); padding: 16px; border-radius: 20px; margin-bottom: 18px; }
+  .sum-label { font-weight: 700; font-size: 13px; color: var(--ink-2); margin: 2px 0 8px; }
   .summary-box > div + .sum-label { margin-top: 14px; }
   .result-circle { width: 28px; height: 28px; border-radius: 50%; display: inline-block; margin-right: 4px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06); vertical-align: middle; }
-  .rank-summary { background: #fffcf5; border: 1px solid #fbeedc; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
-  .rs-row + .rs-row { margin-top: 12px; padding-top: 12px; border-top: 1px dashed #f0e2cc; }
-  .rs-top { font-weight: bold; line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
-  .rs-top small { font-weight: normal; color: #888; margin-left: 4px; white-space: nowrap; }
-  .rs-note { margin-top: 12px; font-size: 0.75em; color: #a9a096; }
-  .votes { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 0.82em; font-weight: 600; color: #6e6259; }
+  .rank-summary { background: var(--latte); border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; }
+  .rs-row + .rs-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(32,28,26,.08); }
+  .rs-top { font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+  .rs-top .pl { color: var(--brick); margin-right: 4px; }
+  .rs-top small { font-weight: 600; color: var(--ink-2); margin-left: 4px; white-space: nowrap; }
+  .rs-note { margin-top: 12px; font-size: 12px; color: var(--ink-2); }
+  .votes { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
   .vote { white-space: nowrap; }
+  .vote i { font-style: normal; color: var(--brick); font-weight: 800; margin-left: 3px; }
 
   /* 아카이브 */
-  .history-item { padding: 15px 10px; border-bottom: 1px solid var(--border-color); cursor: pointer; border-radius: 8px; }
-  .history-item:active { background: #fdfaf5; }
-  .history-date { font-size: 0.8em; color: #999; margin-bottom: 4px; }
-  .history-bean { font-weight: bold; font-size: 1.05em; word-break: keep-all; overflow-wrap: anywhere; }
-  .code-chip { font-size: 0.75em; margin-top: 6px; background: var(--tag-bg); display: inline-block; padding: 2px 8px; border-radius: 10px; }
+  .history-item { padding: 14px 4px; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .history-item:active { background: var(--wall); }
+  .history-date { font-size: 13px; color: var(--ink-3); margin-bottom: 2px; }
+  .history-bean { font-weight: 700; font-size: 16px; overflow-wrap: anywhere; }
+  .code-chip { font-size: 12px; margin-top: 6px; background: var(--press); display: inline-block; padding: 2px 9px; border-radius: 999px; }
 
   /* 관리자 */
-  .admin-panel { background: #2b2420; color: #f4f1ea; padding: 22px; border-radius: 16px; margin-top: 15px; display: none; }
-  .admin-panel h3 { margin-top: 0; color: #fbdcbb; }
-  .admin-panel label { color: #ddd !important; }
-  .admin-panel input[type="text"], .admin-panel select { background: #1a1a1a !important; color: #fff !important; border: 1px solid #555 !important; }
-  .admin-tab { display: flex; gap: 10px; margin-bottom: 20px; }
-  .admin-tab button { flex: 1; padding: 10px; background: #443b35; color: #aaa; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
-  .admin-tab button.active { background: var(--accent-color); color: #fff; }
-  .admin-item { background: #3c322c; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 0.9em; }
+  .admin-panel { background: var(--ink); color: #F3F2F0; padding: 22px 20px; border-radius: 24px; margin-top: 15px; display: none; }
+  .admin-panel h3 { margin-top: 0; color: #fff; font-size: 17px; font-weight: 800; }
+  .admin-panel label { color: #C9C3BD !important; }
+  .admin-panel input[type="text"], .admin-panel select { background: #34302D !important; color: #fff !important; border: 1.5px solid transparent !important; }
+  .admin-tab { display: flex; gap: 6px; margin-bottom: 18px; background: #34302D; border-radius: 999px; padding: 4px; }
+  .admin-tab button { flex: 1; padding: 10px; background: transparent; color: #B5AEA8; border: none; border-radius: 999px; font-weight: 700; cursor: pointer; }
+  .admin-tab button.active { background: #fff; color: var(--ink); }
+  .admin-item { background: #34302D; padding: 12px 14px; border-radius: 16px; margin-bottom: 10px; font-size: 14px; }
   .admin-item-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-  .admin-samples { font-size: 0.82em; color: #fbdcbb; margin-bottom: 8px; background: #2b2420; padding: 6px 8px; border-radius: 6px; }
-  .admin-btns { display: flex; gap: 5px; flex-wrap: wrap; }
-  .admin-action-btn { padding: 6px 9px; font-size: 0.82em; border-radius: 6px; border: none; cursor: pointer; background: #ede7de; color: #3c322c; font-weight: bold; }
-  .admin-action-btn.warn { background: #555; color: #eee; }
+  .admin-samples { font-size: 13px; color: #E6DDD3; margin-bottom: 8px; background: rgba(255,255,255,.06); padding: 6px 10px; border-radius: 10px; }
+  .admin-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .admin-action-btn { padding: 7px 11px; font-size: 13px; border-radius: 999px; border: none; cursor: pointer; background: #F3F2F0; color: var(--ink); font-weight: 700; }
+  .admin-action-btn.warn { background: #4A4541; color: #eee; }
 </style>
 </head>
 <body>
 
-<div class="loading" id="loading">불러오는 중… ⏳</div>
+<div class="loading" id="loading">불러오는 중…</div>
 <div class="garland xmas-only" id="garland"></div>
 <a class="hub-back" href="../">‹ 매장 도구</a>
 <div class="brand-logo" id="brand">
@@ -241,26 +271,26 @@
 
 <!-- 1. 홈 -->
 <div class="app-section active" id="menuSection">
-  <h2 class="sec-h">☕ 커핑 세션 목록</h2>
-  <div class="live-sessions-container" id="liveSessions"><div class="muted-center">세션을 불러오는 중... ⏳</div></div>
+  <h2 class="sec-h">커핑 세션</h2>
+  <div class="live-sessions-container" id="liveSessions"><div class="muted-center">세션을 불러오는 중…</div></div>
 
   <hr class="divider">
-  <h2 class="sec-h" style="color:var(--primary-color);">🗂️ 지난 커핑 아카이브</h2>
+  <h2 class="sec-h">지난 커핑 기록</h2>
   <button class="submit-btn outline" data-act="history">과거 기록 찾기</button>
 
-  <div style="text-align:center; margin-top:40px;"><button class="link-btn" style="color:#b5a99f;" data-act="admin-open">🔒 관리자 모드</button></div>
+  <div style="text-align:center; margin-top:40px;"><button class="link-btn" data-act="admin-open">관리자 모드</button></div>
 
   <div class="admin-panel" id="adminPanel">
-    <h3>📅 예정 커핑 올려두기</h3>
+    <h3>예정 커핑 올려두기</h3>
     <div class="plan-box">
       <div class="row"><input type="text" id="planTitle" placeholder="예: 페루 내셔널위너 커핑"><button data-act="admin-plan">예정으로 올리기</button></div>
-      <div style="font-size:0.8em; color:#b5a99f; margin-top:8px;">제목만 먼저 보여요. 종류·샘플은 당일 '지금 오픈하기'에서 정해요.</div>
+      <div style="font-size:13px; color:#B5AEA8; margin-top:8px;">제목만 먼저 보여요. 종류·샘플은 당일 '지금 오픈하기'에서 정해요.</div>
     </div>
-    <h3 id="createTitle">🛠️ 새 커핑 오픈하기</h3>
+    <h3 id="createTitle">새 커핑 오픈하기</h3>
     <div class="opening" id="openingBar"></div>
     <div class="admin-tab">
-      <button id="tabRegular" class="active" data-act="admin-tab" data-tab="regular">☕ 정규 (1컵)</button>
-      <button id="tabRanking" data-act="admin-tab" data-tab="ranking">🏆 다중 컵 랭킹/코멘트</button>
+      <button id="tabRegular" class="active" data-act="admin-tab" data-tab="regular">정규 (1컵)</button>
+      <button id="tabRanking" data-act="admin-tab" data-tab="ranking">여러 컵 랭킹·코멘트</button>
     </div>
     <div id="adminRegularSetup">
       <div class="input-group"><label>원두 정보</label><input type="text" id="newBeanRegular" placeholder="예: 에티오피아 무산소 워시드"></div>
@@ -278,10 +308,10 @@
       </div>
     </div>
     <button class="submit-btn" id="createBtn" data-act="admin-create">오픈하기 (랜덤 코드 자동발급)</button>
-    <hr style="border:0; border-top:1px solid #444; margin:20px 0;">
-    <h4 style="margin:0 0 10px; font-size:0.95em; color:#fbdcbb;">📌 세션 관리</h4>
+    <hr style="border:0; border-top:1px solid #4A4541; margin:20px 0;">
+    <h4 style="margin:0 0 10px; font-size:15px; color:#fff;">세션 관리</h4>
     <div id="adminSessionList"></div>
-    <button class="submit-btn outline" style="border-color:#777; color:#ccc; margin-top:15px;" data-act="admin-close">닫기</button>
+    <button class="submit-btn outline" style="background:#4A4541; color:#eee; margin-top:15px;" data-act="admin-close">닫기</button>
   </div>
 </div>
 
@@ -294,11 +324,11 @@
       <input type="text" id="cupperName" placeholder="이름을 입력하세요">
       <button class="submit-btn secondary small" data-act="load-mine" data-form="regular">불러오기</button>
     </div>
-    <div class="edit-notice" id="noticeRegular">💡 이 이름으로 제출한 기록이 있어요. '불러오기'로 불러와서 고칠 수 있어요.</div>
+    <div class="edit-notice" id="noticeRegular">이 이름으로 제출한 기록이 있어요. '불러오기'로 불러와서 고칠 수 있어요.</div>
   </div>
-  <h3 class="form-h">🎨 1. 시각적 연상</h3>
+  <h3 class="form-h">1. 시각적 연상</h3>
   <div class="color-grid" id="colorGrid"></div>
-  <h3 class="form-h">🏷️ 2. 향미 노트</h3>
+  <h3 class="form-h">2. 향미 노트</h3>
   <div class="selected-pool-container" id="selectedPool"></div>
   <div class="custom-add-row"><input type="text" id="customNoteInput" placeholder="직접 입력"><button data-act="add-custom">추가</button></div>
   <div class="note-cats" id="noteCats" role="group" aria-label="향미 갈래"></div>
@@ -315,9 +345,9 @@
     <label>평가자 이름</label>
     <div class="name-row">
       <input type="text" id="rankingName" placeholder="이름을 입력하세요">
-      <button class="submit-btn secondary small" style="background:#444;" data-act="load-mine" data-form="ranking">불러오기</button>
+      <button class="submit-btn secondary small" data-act="load-mine" data-form="ranking">불러오기</button>
     </div>
-    <div class="edit-notice" id="noticeRanking">💡 이 이름으로 제출한 기록이 있어요. '불러오기'로 불러와서 고칠 수 있어요.</div>
+    <div class="edit-notice" id="noticeRanking">이 이름으로 제출한 기록이 있어요. '불러오기'로 불러와서 고칠 수 있어요.</div>
   </div>
   <div id="rankingFields"></div>
   <div class="input-group" style="margin-top:20px;"><label>전체 총평 (선택)</label><textarea id="rankingOverall" rows="3" placeholder="세션 전체에 대한 느낌을 자유롭게 적어주세요."></textarea></div>
@@ -330,18 +360,18 @@
   <div class="bean-display result" id="resultTitle"></div>
   <div class="meta-line" id="resultMeta"></div>
   <div class="view-toggle" id="viewToggle">
-    <button id="vCup" class="on" data-act="view" data-view="cup">☕ 컵별 보기</button>
-    <button id="vPerson" data-act="view" data-view="person">👤 사람별 보기</button>
+    <button id="vCup" class="on" data-act="view" data-view="cup">컵별 보기</button>
+    <button id="vPerson" data-act="view" data-view="person">사람별 보기</button>
   </div>
   <div id="resultContent"></div>
-  <button class="submit-btn" id="goEvalBtn" data-act="go-eval" style="margin-top:22px;">✍️ 내 평가 쓰기 / 고치기</button>
+  <button class="submit-btn" id="goEvalBtn" data-act="go-eval" style="margin-top:22px;">내 평가 쓰기 / 고치기</button>
   <button class="submit-btn secondary" data-act="home">메인으로 돌아가기</button>
 </div>
 
 <!-- 5. 아카이브 -->
 <div class="app-section" id="historySection">
-  <h2 style="margin-top:0;">🗂️ 커핑 기록</h2>
-  <div class="input-group"><input type="text" id="historySearch" placeholder="🔍 원두·세션 이름으로 찾기"></div>
+  <h2 class="sec-h">커핑 기록</h2>
+  <div class="input-group"><input type="text" id="historySearch" placeholder="원두·세션 이름으로 찾기"></div>
   <div id="historyList"></div>
   <button class="submit-btn outline" style="margin-top:25px;" data-act="home">돌아가기</button>
 </div>
@@ -413,8 +443,8 @@ function showSection(id) {
 function goHome() { showSection("menuSection"); loadLiveSessions(); }
 
 function typeBadge(s) {
-  if (s.type !== "ranking") return '<span class="badge-type regular">☕ 정규</span>';
-  return s.picks > 0 ? `<span class="badge-type">🏆 컵별 코멘트 + Top${s.picks}</span>` : '<span class="badge-type comment">💬 컵별 코멘트</span>';
+  if (s.type !== "ranking") return '<span class="badge-type regular">정규</span>';
+  return s.picks > 0 ? `<span class="badge-type">컵별 코멘트 + Top ${s.picks}</span>` : '<span class="badge-type comment">컵별 코멘트</span>';
 }
 
 /* ───────── 홈 ───────── */
@@ -504,10 +534,10 @@ function drawNotes() {
   const cnt = list => list.filter(t => pickedTags.includes(t)).length;
   const badge = n => n ? `<span class="note-cnt">${n}</span>` : "";
   $("noteCats").innerHTML = TAGS.map((c, i) => `<button type="button" class="note-cat${noteCat === i ? " on" : ""}" data-act="note-cat" data-i="${i}">` +
-    `<span class="em">${c.em}</span><span class="nm">${esc(c.name.replace(" · ", "\n"))}</span>${badge(cnt(c.groups.flatMap(g => g[1])))}</button>`).join("");
+    `<span class="em">${c.em}</span><span class="nm">${esc(c.name.length > 5 ? c.name.replace(" · ", "\n") : c.name.replace(" · ", "·"))}</span>${badge(cnt(c.groups.flatMap(g => g[1])))}</button>`).join("");
   if (noteCat === null) { $("noteStep").innerHTML = '<p class="note-hint">갈래를 눌러 노트를 골라주세요.</p>'; return; }
   const c = TAGS[noteCat], single = c.groups.length === 1, g = single ? 0 : noteGrp;
-  let h = `<div class="note-path"><b>${c.em} ${esc(c.name)}</b>${g !== null && !single ? " › <b>" + esc(c.groups[g][0]) + "</b>" : ""}</div>`;
+  let h = `<div class="note-path"><b>${esc(c.name)}</b>${g !== null && !single ? " › <b>" + esc(c.groups[g][0]) + "</b>" : ""}</div>`;
   if (!single) h += '<div class="note-subs">' + c.groups.map((x, i) =>
     `<button type="button" class="note-sub${g === i ? " on" : ""}" data-act="note-grp" data-i="${i}">${esc(x[0])}${badge(cnt(x[1]))}</button>`).join("") + "</div>";
   h += g === null ? '<p class="note-hint">소분류를 고르면 노트가 나와요.</p>'
@@ -578,17 +608,17 @@ function cupBoxes(samples) {
     <textarea id="cupComment${i}" rows="2" placeholder="이 컵에 대한 느낌을 적어주세요."></textarea></div>`).join("");
 }
 function openRankingForm() {
-  $("rankTitle").textContent = (session.picks > 0 ? "🏆 " : "💬 ") + session.beanInfo;
+  $("rankTitle").textContent = session.beanInfo;
   $("rankingOverall").value = "";
   const f = $("rankingFields"), samples = session.samples || [];
   if (!samples.length) {
     f.innerHTML = '<div class="rank-box muted-center">등록된 샘플이 없어요. 관리자 모드에서 샘플을 추가해 주세요.</div>';
   } else if (session.picks > 0) {
     const opts = '<option value="">샘플 선택</option>' + samples.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("");
-    let h = '<h3 class="form-part">☕ 컵별 코멘트</h3>' + cupBoxes(samples) +
-      `<h3 class="form-part picks">🏆 Top ${session.picks} 고르기<small>고른 이유는 비워둬도 돼요.</small></h3>`;
+    let h = '<h3 class="form-part">컵별 코멘트</h3>' + cupBoxes(samples) +
+      `<h3 class="form-part picks">Top ${session.picks} 고르기<small>고른 이유는 비워둬도 돼요.</small></h3>`;
     for (let r = 1; r <= session.picks; r++) {
-      h += `<div class="rank-box"><h4>${MEDAL[r - 1]} ${r}위 픽</h4>
+      h += `<div class="rank-box"><h4>${r}위 픽</h4>
         <div class="input-group"><select id="rankPick${r}">${opts}</select></div>
         <div class="input-group" style="margin:0;"><textarea id="rankReason${r}" rows="2" placeholder="(선택) 고른 이유"></textarea></div></div>`;
     }
@@ -641,7 +671,7 @@ async function doSubmit(btn, name, payload) {
     btn.disabled = false; btn.textContent = label;
     await openSession(session.accessCode, "result");
   } catch (e) {
-    alert("제출에 실패했어요 😢\n" + e.message + "\n\n쓴 내용은 그대로 있으니 다시 눌러주세요.");
+    alert("제출에 실패했어요\n" + e.message + "\n\n쓴 내용은 그대로 있으니 다시 눌러주세요.");
     btn.disabled = false; btn.textContent = label;
   }
 }
@@ -649,7 +679,7 @@ async function doSubmit(btn, name, payload) {
 /* ───────── 결과 화면 ───────── */
 function openResults() {
   const isRank = session.type === "ranking";
-  $("resultTitle").textContent = (isRank ? (session.picks > 0 ? "🏆 " : "💬 ") : "☕ ") + session.beanInfo;
+  $("resultTitle").textContent = session.beanInfo;
   $("resultTitle").classList.toggle("dark", isRank && session.picks > 0);
   view = "cup"; setViewButtons();
   $("viewToggle").style.display = isRank ? "flex" : "none";
@@ -689,7 +719,7 @@ function renderResults() {
 function overallBlock() {
   const list = responses.filter(r => (r.overall || "").trim());
   if (!list.length) return "";
-  return '<h3 class="section-title">💬 총평</h3>' + list.map(r =>
+  return '<h3 class="section-title">총평</h3>' + list.map(r =>
     `<div class="overall-card"><span class="who">${esc(r.name)}</span><div class="comment-text">${fmt(r.overall)}</div></div>`).join("");
 }
 
@@ -736,7 +766,7 @@ function commentByCup({ cups, byResp }) {
 }
 
 function commentByPerson({ cups, byResp }) {
-  return responses.map((r, k) => `<div class="person-card"><h4>👤 ${esc(r.name)}</h4>` +
+  return responses.map((r, k) => `<div class="person-card"><h4>${esc(r.name)}</h4>` +
     cups.map((n, i) => byResp[k][i] ? `<div class="p-item"><span class="p-label">${i + 1}. ${esc(n)}</span>${fmt(byResp[k][i])}</div>` : "").join("") +
     ((r.overall || "").trim() ? `<div class="p-item overall"><span class="p-label">총평</span>${fmt(r.overall)}</div>` : "") +
     "</div>").join("");
@@ -769,16 +799,16 @@ function rankOrder(cups, sc) {
   let place = 0, prev = null;
   return sorted.map((n, i) => { const k = key(n).join(); if (k !== prev) { place = i + 1; prev = k; } return { n, place }; });
 }
-// 누가 몇 등으로 골랐는지: 민지🥇 훈구🥉
+// 누가 몇 등으로 골랐는지: 민지 1위 · 훈구 3위
 const voteLine = (n, sc) => [...sc[n].votes].sort((a, b) => a.rank - b.rank || a.k - b.k)
-  .map(v => `<span class="vote">${esc(v.name)}${MEDAL[v.rank - 1] || v.rank + "위"}</span>`).join("");
+  .map(v => `<span class="vote">${esc(v.name)}<i>${v.rank}위</i></span>`).join("");
 
 function rankingByCup({ cups, sc, comment }) {
   const ranked = rankOrder(cups, sc);
   const tie = p => ranked.filter(x => x.place === p).length > 1 ? "공동 " : "";
   const pts = Array.from({ length: session.picks }, (_, i) => `${i + 1}등 ${session.picks - i}점`).join(" · ");
   const summary = ranked.length ? '<div class="rank-summary">' + ranked.filter(x => x.place <= 3).map(({ n, place }) =>
-    `<div class="rs-row"><div class="rs-top">${MEDAL[place - 1]} ${tie(place)}${esc(n)} <small>${sc[n].points}점</small></div>
+    `<div class="rs-row"><div class="rs-top"><span class="pl">${tie(place)}${place}위</span>${esc(n)} <small>${sc[n].points}점</small></div>
       <div class="votes">${voteLine(n, sc)}</div></div>`).join("") +
     `<div class="rs-note">${pts} · 점수가 같으면 1등 표가 많은 쪽이 위</div></div>` : "";
   // 컵은 등록한 순서(1~5) 그대로
@@ -789,7 +819,7 @@ function rankingByCup({ cups, sc, comment }) {
     const missing = responses.map((r, k) => k).filter(k => !comment(n, k) && !reasonOf(k));
     const rows = ks.map(k => {
       const v = voteOf(k), c = comment(n, k), reason = reasonOf(k);
-      const medal = v ? (MEDAL[v.rank - 1] || v.rank + "위") + " " : "";
+      const medal = v ? v.rank + "위 · " : "";
       const reasonHtml = reason ? `<div class="pick-reason">${medal}고른 이유: ${fmt(reason)}</div>` : "";
       return `<div class="comment-row"><span class="who">${esc(responses[k].name)}</span><div class="comment-text">${c ? fmt(c) : ""}${reasonHtml}</div></div>`;
     }).join("") + (missing.length ? `<div class="comment-row empty"><div class="comment-text">미작성: ${missing.map(k => esc(responses[k].name)).join(", ")}</div></div>` : "");
@@ -804,10 +834,10 @@ function rankingByPerson({ cups, comment }) {
   return responses.map((r, k) => {
     let items = "";
     (r.picks || []).forEach((p, idx) => {
-      if (p.s && idx < session.picks) items += `<div class="p-item"><span class="p-label">${MEDAL[idx]} ${idx + 1}위 · ${esc(p.s)}</span>${fmt(p.t) || "-"}</div>`;
+      if (p.s && idx < session.picks) items += `<div class="p-item"><span class="p-label">${idx + 1}위 · ${esc(p.s)}</span>${fmt(p.t) || "-"}</div>`;
     });
     const cupItems = cups.map((n, i) => { const c = comment(n, k); return c ? `<div class="p-item"><span class="p-label">${i + 1}. ${esc(n)}</span>${fmt(c)}</div>` : ""; }).join("");
-    return `<div class="person-card"><h4>👤 ${esc(r.name)}</h4>${items}` +
+    return `<div class="person-card"><h4>${esc(r.name)}</h4>${items}` +
       (items && cupItems ? '<div class="p-sep"></div>' : "") + cupItems +
       ((r.overall || "").trim() ? `<div class="p-item overall"><span class="p-label">총평</span>${fmt(r.overall)}</div>` : "") + "</div>";
   }).join("");
@@ -824,11 +854,11 @@ function regularResults() {
   let sum = "";
   if (topC.length || topT.length) {
     sum = '<div class="summary-box">' +
-      (topC.length ? `<div class="sum-label">🎨 대표 색채</div><div>${topC.map(circle).join("")}</div>` : "") +
-      (topT.length ? `<div class="sum-label">🏷️ 노트 집계</div><div class="tags">${topT.map(t => `<span class="tag static">${esc(t)}<b>${tF[t]}</b></span>`).join("")}</div>` : "") +
+      (topC.length ? `<div class="sum-label">대표 색채</div><div>${topC.map(circle).join("")}</div>` : "") +
+      (topT.length ? `<div class="sum-label">노트 집계</div><div class="tags">${topT.map(t => `<span class="tag static">${esc(t)}<b>${tF[t]}</b></span>`).join("")}</div>` : "") +
       "</div>";
   }
-  const cards = responses.map(r => `<div class="person-card"><h4>👤 ${esc(r.name)}</h4>` +
+  const cards = responses.map(r => `<div class="person-card"><h4>${esc(r.name)}</h4>` +
     ((r.colors || []).length ? `<div style="margin-bottom:8px;">${r.colors.map(circle).join("")}</div>` : "") +
     ((r.tags || []).length ? `<div class="p-item"><span class="p-label">노트</span>${esc(r.tags.join(", "))}</div>` : "") +
     `<div class="comment-text">${fmt(r.oneLiner) || "-"}</div></div>`).join("");
@@ -850,10 +880,10 @@ function renderHistory() {
   $("historyList").innerHTML = list.map(i => {
     const d = new Date(i.lastDate);
     const ds = isNaN(d) ? "" : `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} · `;
-    const icon = i.type === "ranking" ? (i.picks === 0 ? "💬" : "🏆") : "☕";
+    const icon = i.type === "ranking" ? (i.picks === 0 ? "컵별 코멘트" : "랭킹") : "정규";
     return `<div class="history-item" data-act="open" data-code="${esc(i.code)}" data-mode="result">
-      <div class="history-date">${ds}참여 ${i.count}명</div>
-      <div class="history-bean">${icon} ${esc(i.title)}</div></div>`;
+      <div class="history-date">${ds}${icon} · 참여 ${i.count}명</div>
+      <div class="history-bean">${esc(i.title)}</div></div>`;
   }).join("");
 }
 
@@ -882,25 +912,25 @@ async function openAdmin() {
 }
 async function loadAdminSessions() {
   const box = $("adminSessionList");
-  box.innerHTML = '<div style="font-size:0.85em; color:#aaa;">불러오는 중...</div>';
+  box.innerHTML = '<div style="font-size:14px; color:#B5AEA8;">불러오는 중…</div>';
   try {
     adminList = (await adminCall("list")).sessions;
     box.innerHTML = adminList.map(s => {
-      if (s.status === "예정") { const pc = esc(s.accessCode); return `<div class="admin-item" style="border-left:4px solid #4c6ef5;">
-        <div class="admin-item-top"><div><strong>[${pc}]</strong> 📅 ${esc(s.beanInfo)}</div><div style="color:#8ea2ff; font-weight:bold;">예정</div></div>
+      if (s.status === "예정") { const pc = esc(s.accessCode); return `<div class="admin-item" style="box-shadow:inset 0 0 0 1.5px #8EA2E0;">
+        <div class="admin-item-top"><div><strong>[${pc}]</strong> ${esc(s.beanInfo)}</div><div style="color:#AFC0F2; font-weight:bold;">예정</div></div>
         <div class="admin-btns">
-          <button class="admin-action-btn" style="background:#4c6ef5; color:#fff;" data-act="admin-open-plan" data-code="${pc}">▶ 지금 오픈하기</button>
+          <button class="admin-action-btn" style="background:#E8EDF8; color:#23408E;" data-act="admin-open-plan" data-code="${pc}">지금 오픈하기</button>
           <button class="admin-action-btn warn" data-act="admin-delete" data-code="${pc}">삭제</button>
         </div></div>`; }
       const live = s.status === "진행중", hid = s.display === "숨김", rank = s.type === "ranking", code = esc(s.accessCode);
       return `<div class="admin-item">
-        <div class="admin-item-top"><div><strong>[${code}]</strong> ${rank ? (s.picks > 0 ? "🏆" : "💬") : "☕"} ${esc(s.beanInfo)}</div>
-          <div style="color:${live ? "#52b788" : "#e76f51"}; font-weight:bold; white-space:nowrap;">${esc(s.status)}${hid ? " (숨김)" : ""}</div></div>
-        ${rank ? `<div class="admin-samples">☕ 샘플: <strong>${esc((s.samples || []).join(", ") || "없음")}</strong></div>` : ""}
+        <div class="admin-item-top"><div><strong>[${code}]</strong> ${esc(s.beanInfo)}</div>
+          <div style="color:${live ? "#F0C48A" : "#B5AEA8"}; font-weight:bold; white-space:nowrap;">${esc(s.status)}${hid ? " (숨김)" : ""}</div></div>
+        ${rank ? `<div class="admin-samples">샘플: <strong>${esc((s.samples || []).join(", ") || "없음")}</strong></div>` : ""}
         <div class="admin-btns">
           <button class="admin-action-btn" data-act="admin-update" data-code="${code}" data-field="status" data-val="${live ? "마감" : "진행중"}">${live ? "마감하기" : "다시 열기"}</button>
           <button class="admin-action-btn" data-act="admin-update" data-code="${code}" data-field="display" data-val="${hid ? "표시" : "숨김"}">${hid ? "홈에 표시" : "홈에서 숨김"}</button>
-          ${rank ? `<button class="admin-action-btn" style="background:#fbdcbb;" data-act="admin-samples" data-code="${code}">✏️ 샘플 수정/추가</button>` : ""}
+          ${rank ? `<button class="admin-action-btn" data-act="admin-samples" data-code="${code}">샘플 수정·추가</button>` : ""}
           <button class="admin-action-btn warn" data-act="admin-delete" data-code="${code}">삭제</button>
         </div></div>`;
     }).join("") || '<div style="font-size:0.85em; color:#aaa;">세션 없음</div>';
@@ -918,7 +948,7 @@ function startOpening(code) {
   if (!s) return;
   openingCode = code;
   $("newBeanRegular").value = s.beanInfo; $("newBeanRanking").value = s.beanInfo;
-  $("createTitle").textContent = "▶ 예정 커핑 오픈하기";
+  $("createTitle").textContent = "예정 커핑 오픈하기";
   $("openingBar").style.display = "block";
   $("openingBar").innerHTML = `'${esc(s.beanInfo)}'을(를) 오픈해요. 종류를 고르고 아래 버튼을 눌러주세요.<button data-act="admin-open-cancel">취소</button>`;
   $("createBtn").textContent = "지금 오픈하기";
@@ -926,7 +956,7 @@ function startOpening(code) {
 }
 function stopOpening() {
   openingCode = null;
-  $("createTitle").textContent = "🛠️ 새 커핑 오픈하기";
+  $("createTitle").textContent = "새 커핑 오픈하기";
   $("openingBar").style.display = "none";
   $("createBtn").textContent = "오픈하기 (랜덤 코드 자동발급)";
   $("newBeanRegular").value = ""; $("newBeanRanking").value = "";
