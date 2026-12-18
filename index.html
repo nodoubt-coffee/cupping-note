@@ -14,10 +14,7 @@ html,body{margin:0;background:var(--wall);color:var(--ink)}
 body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
   font-size:16px;line-height:1.5;word-break:keep-all;-webkit-font-smoothing:antialiased}
 :focus-visible{outline:2px solid var(--brick);outline-offset:2px}
-button{font:inherit;font-weight:600;cursor:pointer;color:var(--ink);background:var(--press);border:0;border-radius:14px;padding:9px 14px;
-  transition:transform 120ms ease-out,background-color 120ms ease-out}
-button:active{transform:scale(.97)}
-@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+button{font:inherit;font-weight:600;cursor:pointer;color:var(--ink);background:var(--press);border:0;border-radius:14px;padding:9px 14px}
 input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--wall);border:1.5px solid transparent;border-radius:12px;padding:10px 12px;width:100%}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brick);background:var(--paper)}
 textarea{resize:vertical}
@@ -165,8 +162,7 @@ textarea{resize:vertical}
   .form-part.picks { margin-top: 26px; padding-top: 20px; border-top: 1px solid var(--line); }
   .form-part small { display: block; font-weight: 500; font-size: 13px; color: var(--ink-3); margin-top: 4px; }
 
-  .submit-btn { width: 100%; padding: 15px; background: var(--brick); color: #fff; border: none; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 10px; transition: transform 120ms ease-out; }
-  .submit-btn:active { transform: scale(.97); }
+  .submit-btn { width: 100%; padding: 15px; background: var(--brick); color: #fff; border: none; border-radius: 16px; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 10px; --press-s: .96; }
   .submit-btn.secondary { background: var(--press); color: var(--ink); }
   .submit-btn.dark { background: var(--brick); color: #fff; }
   .submit-btn.outline { background: var(--press); border: 0; color: var(--ink); }
@@ -1107,5 +1103,6 @@ buildStaticForm();
 renderPool();
 loadLiveSessions();
 </script>
+<script src="../motion.js" defer></script>
 </body>
 </html>
