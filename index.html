@@ -1010,7 +1010,7 @@ $("historySearch").addEventListener("input", renderHistory);
 /* ───────── 신년맞이 붉은 양 (../season.js) ───────── */
 if (window.SEASON && SEASON.newYear) {
   document.body.classList.add("newyear");
-  document.querySelectorAll(".app-section").forEach(sec => sec.append(SEASON.sheep()));
+  document.querySelectorAll(".app-section").forEach(sec => sec.append(SEASON.sheep("cupping")));
 }
 
 buildStaticForm();
