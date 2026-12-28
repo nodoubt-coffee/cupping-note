@@ -39,7 +39,7 @@ textarea{resize:vertical}
   .logo-img { display: block; width: 100%; height: auto; }
 
   /* 신년맞이 양이 앉을 자리 (../newyear.js) */
-  body.newyear .app-section { margin-top: 56px; }
+  body.newyear .app-section { margin-top: min(var(--ny-top, 54px), 56px); }
 
   .loading { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; z-index: 50; display: none; }
   .loading.show { display: block; }
@@ -1009,7 +1009,7 @@ $("historySearch").addEventListener("input", renderHistory);
 /* ───────── 신년맞이 붉은 양 (../newyear.js) ───────── */
 if (window.NEWYEAR && NEWYEAR.on) {
   document.body.classList.add("newyear");
-  document.querySelectorAll(".app-section").forEach(sec => sec.append(NEWYEAR.pair()));
+  document.querySelectorAll(".app-section").forEach(sec => sec.append(NEWYEAR.sheep()));
 }
 
 buildStaticForm();
